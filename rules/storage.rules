@@ -1,0 +1,9 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /vehicles/{slug}/{fileName} {
+      allow read: if true; // photos must be publicly viewable on the storefront
+      allow write: if request.auth != null; // tighten to a staff check if desired
+    }
+  }
+}

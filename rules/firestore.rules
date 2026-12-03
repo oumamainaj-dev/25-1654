@@ -1,0 +1,66 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Vehicles: anyone can read (storefront), only admins can write.
+    match /vehicles/{slug} {
+      allow read: if true;
+      allow write: if request.auth != null &&
+        exists(/databases/$(database)/documents/staff/$(request.auth.uid));
+    }
+
+    // Leads: anyone can create (public contact/test-drive forms),
+    // only admins can read the full list or update status.
+    match /leads/{id} {
+      allow create: if true;
+      allow read, update, delete: if request.auth != null &&
+        exists(/databases/$(database)/documents/staff/$(request.auth.uid));
+    }
+
+    // Shipments & invoices: admins can do anything; a signed-in customer
+    // can only read documents where customerUid matches their own uid.
+    // Shipments: publicly readable (this mirrors the original design's public
+    // "track my shipment by ID" tool on the marketing site — anyone with a
+    // shipment ID can see its status, same as a courier tracking page).
+    // Only staff can create/update/advance a shipment's stage.
+    match /shipments/{id} {
+      allow read: if true;
+      allow write: if request.auth != null &&
+        exists(/databases/$(database)/documents/staff/$(request.auth.uid));
+    }
+
+    match /invoices/{id} {
+      allow read: if request.auth != null &&
+        (resource.data.customerUid == request.auth.uid ||
+         exists(/databases/$(database)/documents/staff/$(request.auth.uid)));
+      allow write: if request.auth != null &&
+        exists(/databases/$(database)/documents/staff/$(request.auth.uid));
+    }
+
+    // Notifications: admins see audience == "admin"; customers only see
+    // their own audience == "customer" documents.
+    match /notifications/{id} {
+      allow read: if request.auth != null &&
+        ((resource.data.audience == "customer" && resource.data.recipientUid == request.auth.uid) ||
+         (resource.data.audience == "admin" &&
+          exists(/databases/$(database)/documents/staff/$(request.auth.uid))));
+      allow write: if request.auth != null &&
+        exists(/databases/$(database)/documents/staff/$(request.auth.uid));
+    }
+
+    // Customer profiles: a user can read/write only their own document;
+    // admins can read all of them (for the admin/Users.tsx customer table).
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read: if request.auth != null &&
+        exists(/databases/$(database)/documents/staff/$(request.auth.uid));
+    }
+
+    // Staff whitelist: one doc per staff uid, created manually in the
+    // Firebase console (or by a Cloud Function) — never by client code.
+    match /staff/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+  }
+}

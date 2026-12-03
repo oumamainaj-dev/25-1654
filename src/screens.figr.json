@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "device": "desktop",
+  "sections": [
+    { "id": "storefront", "name": "Storefront" },
+    { "id": "own", "name": "Own & operate" },
+    { "id": "company", "name": "Company & legal" },
+    { "id": "admin", "name": "Dealer panel" },
+    { "id": "account", "name": "Customer panel" }
+  ],
+  "screens": {
+    "scr_home": { "name": "Homepage", "route": "/", "section": "storefront", "state": {} },
+    "scr_listings": { "name": "Vehicle catalogue", "route": "/vehicles", "section": "storefront", "state": {} },
+    "scr_detail": { "name": "Vehicle detail — Prado", "route": "/vehicles/toyota-land-cruiser-prado-2021", "section": "storefront", "state": {} },
+    "scr_detail_import": { "name": "Vehicle detail — in transit", "route": "/vehicles/mercedes-benz-gle-450-2022", "section": "storefront", "state": {} },
+
+    "scr_services": { "name": "Services & spare parts", "route": "/services", "section": "own", "state": {} },
+    "scr_financing": { "name": "Financing & insurance", "route": "/financing", "section": "own", "state": {} },
+    "scr_shipping": { "name": "Shipping & import", "route": "/shipping", "section": "own", "state": {} },
+
+    "scr_about": { "name": "About us", "route": "/about", "section": "company", "state": {} },
+    "scr_contact": { "name": "Contact", "route": "/contact", "section": "company", "state": {} },
+    "scr_blog": { "name": "Journal", "route": "/blog", "section": "company", "state": {} },
+    "scr_faq": { "name": "FAQ", "route": "/faq", "section": "company", "state": {} },
+    "scr_terms": { "name": "Terms of Service", "route": "/terms", "section": "company", "state": {} },
+    "scr_privacy": { "name": "Privacy Policy", "route": "/privacy", "section": "company", "state": {} },
+
+    "scr_admin": { "name": "Dealer overview", "route": "/admin", "section": "admin", "state": {} },
+    "scr_admin_vehicles": { "name": "Vehicle management", "route": "/admin/vehicles", "section": "admin", "state": {} },
+    "scr_admin_leads": { "name": "Leads & bookings", "route": "/admin/leads", "section": "admin", "state": {} },
+    "scr_admin_shipping": { "name": "Shipping management", "route": "/admin/shipping", "section": "admin", "state": {} },
+    "scr_admin_charges": { "name": "Import charges", "route": "/admin/charges", "section": "admin", "state": {} },
+    "scr_admin_invoices": { "name": "Invoice management", "route": "/admin/invoices", "section": "admin", "state": {} },
+    "scr_admin_content": { "name": "Content management", "route": "/admin/content", "section": "admin", "state": {} },
+    "scr_admin_users": { "name": "Users & roles", "route": "/admin/users", "section": "admin", "state": {} },
+    "scr_admin_settings": { "name": "Security & settings", "route": "/admin/settings", "section": "admin", "state": {} },
+
+    "scr_account": { "name": "My garage", "route": "/account", "section": "account", "state": {} },
+    "scr_account_bookings": { "name": "Bookings & orders", "route": "/account/bookings", "section": "account", "state": {} },
+    "scr_account_shipping": { "name": "Track my shipment", "route": "/account/shipping", "section": "account", "state": {} },
+    "scr_account_finance": { "name": "Finance & insurance", "route": "/account/finance", "section": "account", "state": {} },
+    "scr_account_service": { "name": "Service & parts", "route": "/account/service", "section": "account", "state": {} },
+    "scr_account_invoices": { "name": "My invoices", "route": "/account/invoices", "section": "account", "state": {} },
+    "scr_account_profile": { "name": "Profile & alerts", "route": "/account/profile", "section": "account", "state": {} }
+  },
+  "edges": [],
+  "layers": []
+}
