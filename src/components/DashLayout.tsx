@@ -127,7 +127,7 @@ function NotificationBell({ mode }: { mode: "admin" | "account" }) {
 /** The name/email badge in the header: tap it for the account menu. On phones it also holds the page navigation,
  *  because the side bar is hidden below the large-screen breakpoint. */
 function UserMenu({
-  mode, initials, name, sub, nav, pathname, onSignOut,
+  mode, initials, name, sub, nav, pathname, onSignOut, canSwitch,
 }: {
   mode: "admin" | "account";
   initials: string;
@@ -136,6 +136,7 @@ function UserMenu({
   nav: { label: string; to: string; Icon: typeof Bell }[];
   pathname: string;
   onSignOut: () => void;
+  canSwitch: boolean;
 }) {
   const [open, setOpen] = useState(false);
   useEffect(() => { setOpen(false); }, [pathname]);
@@ -187,7 +188,7 @@ function UserMenu({
               {mode === "account" ? (
                 <Link to="/account/profile" className={item + " hidden lg:flex"}><UserRound strokeWidth={1.75} className="h-4 w-4" />Profile &amp; alerts</Link>
               ) : null}
-              <Link to={mode === "admin" ? "/account" : "/admin"} className={item}><Heart strokeWidth={1.75} className="h-4 w-4" />{mode === "admin" ? "Customer view" : "Dealer view"}</Link>
+              {canSwitch ? <Link to={mode === "admin" ? "/account" : "/admin"} className={item}><Heart strokeWidth={1.75} className="h-4 w-4" />{mode === "admin" ? "Customer view" : "Dealer view"}</Link> : null}
               <Link to="/" className={item}><LogOut strokeWidth={1.75} className="h-4 w-4" />Back to site</Link>
               <button type="button" onClick={onSignOut} className={item + " text-flame hover:bg-flame-soft"}><LogOut strokeWidth={1.75} className="h-4 w-4" />Sign out</button>
             </div>
@@ -257,7 +258,7 @@ export default function DashLayout({
 }) {
   const { pathname } = useLocation();
   const nav = mode === "admin" ? ADMIN_NAV : ACCOUNT_NAV;
-  const { user, logout } = useAuth();
+  const { user, logout, isStaff } = useAuth();
   const { profile } = useMyProfile(mode === "account" ? user?.uid : undefined);
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
@@ -306,13 +307,15 @@ export default function DashLayout({
         </nav>
 
         <div className="border-t border-border p-3">
-          <Link
-            to={mode === "admin" ? "/account" : "/admin"}
-            className="flex items-center gap-2.5 rounded-md px-3 py-2.5 text-[13px] text-muted hover:bg-paper-deep"
-          >
-            <Heart strokeWidth={1.75} className="h-4 w-4" />
-            {mode === "admin" ? "Customer view" : "Dealer view"}
-          </Link>
+          {mode === "admin" || isStaff ? (
+            <Link
+              to={mode === "admin" ? "/account" : "/admin"}
+              className="flex items-center gap-2.5 rounded-md px-3 py-2.5 text-[13px] text-muted hover:bg-paper-deep"
+            >
+              <Heart strokeWidth={1.75} className="h-4 w-4" />
+              {mode === "admin" ? "Customer view" : "Dealer view"}
+            </Link>
+          ) : null}
           <Link to="/" className="flex items-center gap-2.5 rounded-md px-3 py-2.5 text-[13px] text-muted hover:bg-paper-deep">
             <LogOut strokeWidth={1.75} className="h-4 w-4" /> Back to site
           </Link>
@@ -360,6 +363,7 @@ export default function DashLayout({
                 initials={mode === "admin" ? (user?.email?.slice(0, 2).toUpperCase() ?? "AD") : (profile?.name ? profile.name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase() : (user?.email?.slice(0, 2).toUpperCase() ?? "ME"))}
                 name={mode === "admin" ? (user?.email ?? "Not signed in") : (profile?.name || user?.email || "My account")}
                 sub={mode === "admin" ? "Staff" : (profile?.since ? "Customer since " + profile.since : "Signed in")}
+                canSwitch={mode === "admin" || isStaff}
                 onSignOut={async () => { await logout(); navigate("/"); }}
               />
             </div>
