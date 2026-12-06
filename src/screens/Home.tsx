@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
-  Search, ArrowRight, ArrowLeft, CalendarCheck, Landmark, Truck, Quote,
+  Search, ArrowRight, ArrowLeft, CalendarCheck, Landmark, Truck,
   ChevronRight, Ship, Sparkles,
 } from "lucide-react";
 import SiteLayout from "../components/SiteLayout";
@@ -9,7 +9,7 @@ import VehicleCard from "../components/VehicleCard";
 import RouteMap from "../components/RouteMap";
 import { Button, Chip, Eyebrow, Photo, Section, SectionHead, Field, selectCls } from "../components/ui";
 import { PHOTO, KLASS_META, LIFESTYLE_META, kesShort, type Klass, type Lifestyle } from "../data/vehicles";
-import { TESTIMONIALS, CORRIDORS } from "../data/site";
+import { CORRIDORS } from "../data/site";
 import { useVehicles } from "../hooks/useVehicles";
 import { useShipments } from "../hooks/useDashboardData";
 
@@ -423,60 +423,6 @@ function Corridor() {
   );
 }
 
-const QUOTE_ACCENT: Record<string, { bar: string; text: string }> = {
-  sky: { bar: "bg-sky", text: "text-sky" },
-  clay: { bar: "bg-clay", text: "text-clay" },
-  acacia: { bar: "bg-acacia", text: "text-acacia" },
-};
-
-function Testimonials() {
-  const [lead, ...rest] = TESTIMONIALS;
-  const a = QUOTE_ACCENT[lead.accent];
-  return (
-    <Section className="pt-20">
-      <SectionHead eyebrow="Owners, not reviewers" title="Handover day, in their words" />
-      <div className="mt-10 grid gap-5 lg:grid-cols-[1.35fr_1fr]">
-        <figure className="overflow-hidden rounded-card border border-border bg-card">
-          <Photo id={lead.photo} w={1000} h={600} alt={"Happy buyer with a new " + lead.role} className="aspect-[5/3]" />
-          <div className="p-7">
-            <Quote strokeWidth={1.5} className={"h-6 w-6 " + a.text} />
-            <blockquote className="mt-4 font-display text-[1.35rem] leading-snug font-medium tracking-tight text-ink">
-              {lead.quote}
-            </blockquote>
-            <figcaption className="mt-6 flex items-center gap-3 border-t border-border-soft pt-5">
-              <span className={"h-9 w-1 rounded-pill " + a.bar} />
-              <div>
-                <p className="text-sm font-medium tracking-tight text-ink">{lead.name}</p>
-                <p className="font-mono text-[11px] text-muted">{lead.role}</p>
-              </div>
-            </figcaption>
-          </div>
-        </figure>
-
-        <div className="grid gap-5">
-          {rest.map((t) => {
-            const ac = QUOTE_ACCENT[t.accent];
-            return (
-              <figure key={t.name} className="flex flex-col justify-between rounded-card border border-border bg-paper-deep p-7">
-                <blockquote className="font-display text-lg leading-snug font-medium tracking-tight text-ink">
-                  "{t.quote}"
-                </blockquote>
-                <figcaption className="mt-6 flex items-center gap-3">
-                  <Photo id={t.photo} w={120} h={120} alt={t.name} className="h-10 w-10 rounded-pill" />
-                  <div>
-                    <p className="text-sm font-medium tracking-tight text-ink">{t.name}</p>
-                    <p className={"font-mono text-[11px] " + ac.text}>{t.role}</p>
-                  </div>
-                </figcaption>
-              </figure>
-            );
-          })}
-        </div>
-      </div>
-    </Section>
-  );
-}
-
 export default function Home() {
   return (
     <SiteLayout>
@@ -487,7 +433,6 @@ export default function Home() {
       <Featured />
       <ActionBand />
       <Corridor />
-      <Testimonials />
     </SiteLayout>
   );
 }
