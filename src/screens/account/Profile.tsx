@@ -189,12 +189,13 @@ export default function Profile() {
                 </Field>
                 <div className="grid grid-cols-2 gap-3">
                   <Field label="Target price (KES)"><input type="number" min={0} value={alertTarget} onChange={(e) => setAlertTarget(e.target.value)} className={inputCls} /></Field>
-                  <Field label="Notify me by">
+                  <Field label="Contact me by">
                     <select value={alertChannel} onChange={(e) => setAlertChannel(e.target.value as PriceAlert["channel"])} className={selectCls}>
                       <option>Email</option><option>SMS</option><option>WhatsApp</option>
                     </select>
                   </Field>
                 </div>
+                <p className="font-mono text-[10px] text-muted">Alerts are checked by our sales team, who contact you by your chosen method when a matching car drops to your target. They are not sent automatically.</p>
                 <Button size="sm" disabled={!alertCar || !Number(alertTarget)} onClick={submitAlert}>Save alert</Button>
               </div>
             ) : null}

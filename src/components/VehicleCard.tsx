@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Gauge, Fuel, Cog, Ship, ArrowUpRight, Heart } from "lucide-react";
 import { kes, realPhoto, type Vehicle } from "../data/vehicles";
@@ -14,6 +15,7 @@ export default function VehicleCard({ v, wide = false }: { v: Vehicle; wide?: bo
   const chip = KLASS_CHIP[v.klass];
   const wish = useWishlistActions();
   const saved = wish.has(v.slug);
+  const [wishErr, setWishErr] = useState(false);
   return (
     <article
       className={
@@ -32,7 +34,7 @@ export default function VehicleCard({ v, wide = false }: { v: Vehicle; wide?: bo
           type="button"
           aria-label={saved ? "Remove from wishlist" : "Save to wishlist"}
           aria-pressed={saved}
-          onClick={() => { wish.toggle(v.slug).catch(() => {}); }}
+          onClick={() => { setWishErr(false); wish.toggle(v.slug).catch(() => { setWishErr(true); window.setTimeout(() => setWishErr(false), 3500); }); }}
           className={
             "absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-pill border bg-card hover:border-flame hover:text-flame " +
             (saved ? "border-flame text-flame" : "border-border text-muted")
@@ -40,6 +42,7 @@ export default function VehicleCard({ v, wide = false }: { v: Vehicle; wide?: bo
         >
           <Heart strokeWidth={1.75} className={"h-4 w-4 " + (saved ? "fill-current" : "")} />
         </button>
+        {wishErr ? <span role="alert" className="absolute top-12 right-3 rounded-md bg-ink px-2 py-1 font-mono text-[10px] text-paper">Could not save. Try again.</span> : null}
         <div className="absolute bottom-0 left-0 flex items-center gap-1.5 rounded-tr-md bg-ink px-2.5 py-1.5 font-mono text-[10px] tracking-tight text-paper">
           <StatusDot status={v.status} /> {v.status}
         </div>

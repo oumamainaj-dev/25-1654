@@ -26,6 +26,12 @@ language sql stable security definer set search_path = public as $$
   select exists (select 1 from public.staff where uid = auth.uid() and role = 'Owner');
 $$;
 
+-- Role check used by the write rules. Mirrors the role matrix shown in Admin → Users & roles.
+create or replace function public.has_role(roles text[]) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.staff where uid = auth.uid() and role = any(roles));
+$$;
+
 -- ---------------------------------------------------------------------
 -- TABLES
 -- ---------------------------------------------------------------------
@@ -227,32 +233,32 @@ create policy staff_write on public.staff for all using (public.is_owner()) with
 drop policy if exists vehicles_select on public.vehicles;
 create policy vehicles_select on public.vehicles for select using (true);
 drop policy if exists vehicles_write on public.vehicles;
-create policy vehicles_write on public.vehicles for all using (public.is_staff()) with check (public.is_staff());
+create policy vehicles_write on public.vehicles for all using (public.has_role(array['Owner','Manager','Sales'])) with check (public.has_role(array['Owner','Manager','Sales']));
 
 -- leads: anyone may create (public forms); customers read their own; staff do everything.
 -- Customers change their own request only through customer_update_lead() below.
 drop policy if exists leads_insert on public.leads;
 create policy leads_insert on public.leads for insert
-  with check ("customerUid" is null or "customerUid" = auth.uid() or public.is_staff());
+  with check ("customerUid" is null or "customerUid" = auth.uid() or public.has_role(array['Owner','Manager','Sales','Workshop','Clearing']));
 drop policy if exists leads_select on public.leads;
 create policy leads_select on public.leads for select
   using (public.is_staff() or "customerUid" = auth.uid());
 drop policy if exists leads_update on public.leads;
-create policy leads_update on public.leads for update using (public.is_staff()) with check (public.is_staff());
+create policy leads_update on public.leads for update using (public.has_role(array['Owner','Manager','Sales','Workshop','Clearing'])) with check (public.has_role(array['Owner','Manager','Sales','Workshop','Clearing']));
 drop policy if exists leads_delete on public.leads;
-create policy leads_delete on public.leads for delete using (public.is_staff());
+create policy leads_delete on public.leads for delete using (public.is_owner());
 
 -- shipments: public read (the "track my shipment" tool), staff writes
 drop policy if exists shipments_select on public.shipments;
 create policy shipments_select on public.shipments for select using (true);
 drop policy if exists shipments_write on public.shipments;
-create policy shipments_write on public.shipments for all using (public.is_staff()) with check (public.is_staff());
+create policy shipments_write on public.shipments for all using (public.has_role(array['Owner','Manager','Clearing'])) with check (public.has_role(array['Owner','Manager','Clearing']));
 
 -- invoices
 drop policy if exists invoices_select on public.invoices;
 create policy invoices_select on public.invoices for select using (public.is_staff() or "customerUid" = auth.uid());
 drop policy if exists invoices_write on public.invoices;
-create policy invoices_write on public.invoices for all using (public.is_staff()) with check (public.is_staff());
+create policy invoices_write on public.invoices for all using (public.has_role(array['Owner','Manager','Finance'])) with check (public.has_role(array['Owner','Manager','Finance']));
 
 -- notifications: anyone may drop an ADMIN notification (new-lead alerts); staff may create any.
 drop policy if exists notifications_select on public.notifications;
@@ -261,11 +267,11 @@ create policy notifications_select on public.notifications for select using (
 );
 drop policy if exists notifications_insert on public.notifications;
 create policy notifications_insert on public.notifications for insert
-  with check ((audience = 'admin' and "recipientUid" is null) or public.is_staff());
+  with check ((audience = 'admin' and "recipientUid" is null) or public.has_role(array['Owner','Manager','Sales','Workshop','Clearing','Finance']));
 drop policy if exists notifications_update on public.notifications;
-create policy notifications_update on public.notifications for update using (public.is_staff()) with check (public.is_staff());
+create policy notifications_update on public.notifications for update using (public.has_role(array['Owner','Manager','Sales','Workshop','Clearing','Finance'])) with check (public.has_role(array['Owner','Manager','Sales','Workshop','Clearing','Finance']));
 drop policy if exists notifications_delete on public.notifications;
-create policy notifications_delete on public.notifications for delete using (public.is_staff());
+create policy notifications_delete on public.notifications for delete using (public.is_owner());
 
 -- users (customer profiles)
 drop policy if exists users_select on public.users;
@@ -297,13 +303,17 @@ create policy invites_all on public.staff_invites for all using (public.is_owner
 drop policy if exists settings_select on public.settings;
 create policy settings_select on public.settings for select using (true);
 drop policy if exists settings_write on public.settings;
-create policy settings_write on public.settings for all using (public.is_staff()) with check (public.is_staff());
+create policy settings_write on public.settings for all using (
+  (id = 'site' and public.is_owner()) or (id = 'charges' and public.has_role(array['Owner','Manager','Clearing','Finance']))
+) with check (
+  (id = 'site' and public.is_owner()) or (id = 'charges' and public.has_role(array['Owner','Manager','Clearing','Finance']))
+);
 
 -- posts: public sees Published only; staff see and write everything
 drop policy if exists posts_select on public.posts;
 create policy posts_select on public.posts for select using (status = 'Published' or public.is_staff());
 drop policy if exists posts_write on public.posts;
-create policy posts_write on public.posts for all using (public.is_staff()) with check (public.is_staff());
+create policy posts_write on public.posts for all using (public.has_role(array['Owner','Manager','Sales'])) with check (public.has_role(array['Owner','Manager','Sales']));
 
 -- subscribers: anyone may sign up; only staff read/delete
 drop policy if exists subscribers_insert on public.subscribers;
@@ -311,11 +321,11 @@ create policy subscribers_insert on public.subscribers for insert with check (tr
 drop policy if exists subscribers_select on public.subscribers;
 create policy subscribers_select on public.subscribers for select using (public.is_staff());
 drop policy if exists subscribers_delete on public.subscribers;
-create policy subscribers_delete on public.subscribers for delete using (public.is_staff());
+create policy subscribers_delete on public.subscribers for delete using (public.has_role(array['Owner','Manager']));
 
 -- audit log: staff only
 drop policy if exists audit_insert on public.audit_log;
-create policy audit_insert on public.audit_log for insert with check (public.is_staff());
+create policy audit_insert on public.audit_log for insert with check (public.has_role(array['Owner','Manager','Sales','Workshop','Clearing','Finance']));
 drop policy if exists audit_select on public.audit_log;
 create policy audit_select on public.audit_log for select using (public.is_staff());
 
@@ -330,7 +340,7 @@ alter table public.model_photos enable row level security;
 drop policy if exists model_photos_select on public.model_photos;
 create policy model_photos_select on public.model_photos for select using (true);
 drop policy if exists model_photos_write on public.model_photos;
-create policy model_photos_write on public.model_photos for all using (public.is_staff()) with check (public.is_staff());
+create policy model_photos_write on public.model_photos for all using (public.has_role(array['Owner','Manager','Sales'])) with check (public.has_role(array['Owner','Manager','Sales']));
 do $$ begin
   if not exists (select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='model_photos') then
     alter publication supabase_realtime add table public.model_photos;
@@ -347,7 +357,7 @@ alter table public.catalogue_specs enable row level security;
 drop policy if exists catalogue_specs_select on public.catalogue_specs;
 create policy catalogue_specs_select on public.catalogue_specs for select using (true);
 drop policy if exists catalogue_specs_write on public.catalogue_specs;
-create policy catalogue_specs_write on public.catalogue_specs for all using (public.is_staff()) with check (public.is_staff());
+create policy catalogue_specs_write on public.catalogue_specs for all using (public.has_role(array['Owner','Manager','Sales'])) with check (public.has_role(array['Owner','Manager','Sales']));
 do $$ begin
   if not exists (select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='catalogue_specs') then
     alter publication supabase_realtime add table public.catalogue_specs;
@@ -385,7 +395,7 @@ create or replace function public.lead_timeline_append(p_id uuid, p_entry jsonb)
 language plpgsql security definer set search_path = public as $$
 begin
   update public.leads set timeline = coalesce(timeline, '[]'::jsonb) || jsonb_build_array(p_entry)
-  where id = p_id and (public.is_staff() or "customerUid" = auth.uid());
+  where id = p_id and (public.has_role(array['Owner','Manager','Sales','Workshop','Clearing']) or "customerUid" = auth.uid());
   if not found then raise exception 'Not allowed'; end if;
 end;
 $$;
@@ -487,15 +497,15 @@ create policy "public read vehicle+site images" on storage.objects for select
 
 drop policy if exists "staff write vehicle+site images" on storage.objects;
 create policy "staff write vehicle+site images" on storage.objects for insert to authenticated
-  with check (bucket_id in ('vehicles','site') and public.is_staff());
+  with check (bucket_id in ('vehicles','site') and public.has_role(array['Owner','Manager','Sales']));
 
 drop policy if exists "staff update vehicle+site images" on storage.objects;
 create policy "staff update vehicle+site images" on storage.objects for update to authenticated
-  using (bucket_id in ('vehicles','site') and public.is_staff());
+  using (bucket_id in ('vehicles','site') and public.has_role(array['Owner','Manager','Sales']));
 
 drop policy if exists "staff delete vehicle+site images" on storage.objects;
 create policy "staff delete vehicle+site images" on storage.objects for delete to authenticated
-  using (bucket_id in ('vehicles','site') and public.is_staff());
+  using (bucket_id in ('vehicles','site') and public.has_role(array['Owner','Manager','Sales']));
 
 drop policy if exists "customer docs own folder select" on storage.objects;
 create policy "customer docs own folder select" on storage.objects for select to authenticated

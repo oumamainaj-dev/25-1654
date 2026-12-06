@@ -28,7 +28,7 @@ export default function BrandCatalog() {
 
   const models = found ? CATALOGUE[found.brand.name] ?? [] : [];
   const bodies = useMemo(() => ["All", ...Array.from(new Set(models.map((m) => m.body))).sort()], [models]);
-  const shown = models.filter((m) => (body === "All" || m.body === body) && m.name.toLowerCase().includes(q.trim().toLowerCase()) && (!Number(year) || producedIn(specs[photoKey(brand.name, m.name)], Number(year))));
+  const shown = models.filter((m) => (body === "All" || m.body === body) && m.name.toLowerCase().includes(q.trim().toLowerCase()) && (!Number(year) || producedIn(specs[photoKey(found?.brand.name ?? "", m.name)], Number(year))));
   const inStock = found ? vehicles.filter((v) => v.make.toLowerCase() === found.brand.name.toLowerCase()).length : 0;
 
   if (!found) {

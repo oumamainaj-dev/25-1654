@@ -71,7 +71,7 @@ function FilterGroup({ title, children }: { title: string; children: React.React
 
 export default function Listings() {
   // Live data — was: import { vehicles } from "../data/vehicles"
-  const { vehicles } = useVehicles();
+  const { vehicles, loading, error } = useVehicles();
   // Was: import { makes } from "../data/vehicles" (a static list computed
   // once from the 30 mock vehicles). Now derived live so a new make added
   // in the admin panel shows up in this filter immediately.
@@ -341,15 +341,32 @@ export default function Listings() {
               </div>
             ) : null}
 
-            {results.length === 0 ? (
+            {results.length === 0 && (loading || error || vehicles.length === 0) ? (
+              <div className="mt-10 flex flex-col items-center rounded-card border border-dashed border-border bg-card px-8 py-20 text-center">
+                <SearchX strokeWidth={1.5} className="h-8 w-8 text-faint" />
+                <h3 className="mt-4 font-display text-xl font-semibold tracking-tight text-ink">
+                  {loading ? "Loading vehicles…" : error ? "We couldn't load the vehicles" : "No vehicles listed yet"}
+                </h3>
+                <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted">
+                  {loading
+                    ? "One moment while we fetch the latest stock."
+                    : error
+                      ? "Please check your internet connection and try again. If it keeps happening, contact us."
+                      : "Our stock is being updated. Tell us what you are looking for and we will source it for you."}
+                </p>
+                <div className="mt-6 flex gap-3">
+                  {error ? <Button onClick={() => window.location.reload()} variant="ink" size="sm">Try again</Button> : null}
+                  <Button to="/contact" variant="outline" size="sm">Request a car</Button>
+                </div>
+              </div>
+            ) : results.length === 0 ? (
               <div className="mt-10 flex flex-col items-center rounded-card border border-dashed border-border bg-card px-8 py-20 text-center">
                 <SearchX strokeWidth={1.5} className="h-8 w-8 text-faint" />
                 <h3 className="mt-4 font-display text-xl font-semibold tracking-tight text-ink">
                   Nothing in stock at that combination
                 </h3>
                 <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted">
-                  Loosen the price ceiling or drop a filter. We can also source the exact spec from Yokohama
-                  in four to six weeks.
+                  Loosen the price ceiling or drop a filter. We can also source the exact spec for you.
                 </p>
                 <div className="mt-6 flex gap-3">
                   <Button onClick={clearAll} variant="ink" size="sm">

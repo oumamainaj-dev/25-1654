@@ -16,15 +16,15 @@ export type StaffInvite = {
 };
 
 /** What each role may do. Displayed in Users → "Staff roles & permissions". Real write access is enforced by
- *  the database rules (any staff row can read/write operational data; only Owners manage staff). */
+ *  the database rules in supabase/schema.sql, matching this table; Read-only staff can view but not change anything. */
 export const ROLE_CAPS: Record<StaffRole, string[]> = {
-  Owner: ["Manage vehicles", "View leads", "Edit charges", "Issue invoices", "Manage users", "Change settings"],
-  Manager: ["Manage vehicles", "View leads", "Edit charges", "Issue invoices"],
-  Sales: ["Manage vehicles", "View leads"],
-  Workshop: ["View leads"],
-  Clearing: ["View leads", "Edit charges"],
+  Owner: ["Manage vehicles", "Handle leads", "Manage shipments", "Edit charges", "Issue invoices", "Manage users", "Change settings"],
+  Manager: ["Manage vehicles", "Handle leads", "Manage shipments", "Edit charges", "Issue invoices"],
+  Sales: ["Manage vehicles", "Handle leads"],
+  Workshop: ["Handle leads"],
+  Clearing: ["Handle leads", "Manage shipments", "Edit charges"],
   Finance: ["Issue invoices", "Edit charges"],
-  "Read-only": [],
+  "Read-only": ["View only"],
 };
 
 export async function getStaff(uid: string): Promise<StaffMember | null> {

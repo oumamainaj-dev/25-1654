@@ -46,6 +46,7 @@ const KIND_ICON: Record<string, { Icon: typeof Bell; tint: string; text: string 
 
 function NotificationBell({ mode }: { mode: "admin" | "account" }) {
   const [open, setOpen] = useState(false);
+  const [markErr, setMarkErr] = useState(false);
   const { user } = useAuth();
   const adminItems = useAdminNotifications(mode === "admin");
   const accountItems = useMyNotifications(mode === "account" ? user?.uid : undefined);
@@ -109,11 +110,12 @@ function NotificationBell({ mode }: { mode: "admin" | "account" }) {
             <button
               type="button"
               disabled={!unread}
-              onClick={() => { markAllNotificationsRead(items).catch(() => {}); }}
+              onClick={() => { setMarkErr(false); markAllNotificationsRead(items).catch(() => setMarkErr(true)); }}
               className="font-mono text-[10px] uppercase tracking-[0.14em] text-flame disabled:opacity-40"
             >
               Mark all as read
             </button>
+            {markErr ? <span className="ml-3 font-mono text-[10px] text-flame">Could not update. Try again.</span> : null}
           </div>
         </div>
       ) : null}
@@ -183,6 +185,7 @@ export default function DashLayout({
   const { user, logout } = useAuth();
   const { profile } = useMyProfile(mode === "account" ? user?.uid : undefined);
   const navigate = useNavigate();
+  const [search, setSearch] = useState("");
   return (
     <div className="flex min-h-screen bg-paper">
       {/* Sidebar */}
@@ -252,13 +255,24 @@ export default function DashLayout({
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 border-b border-border bg-paper px-5 py-3.5 md:px-8">
           <div className="flex items-center justify-between gap-4">
-            <div className="relative hidden max-w-sm flex-1 md:block">
+            <form
+              className="relative hidden max-w-sm flex-1 md:block"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const term = search.trim();
+                if (!term) return;
+                navigate((mode === "admin" ? "/admin/vehicles" : "/vehicles") + "?q=" + encodeURIComponent(term));
+              }}
+            >
               <Search strokeWidth={1.75} className="absolute top-3 left-3 h-4 w-4 text-faint" />
               <input
-                placeholder={mode === "admin" ? "Search stock, leads, invoices…" : "Search my orders and invoices…"}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                aria-label="Search vehicles"
+                placeholder="Search vehicles… (press Enter)"
                 className="h-10 w-full rounded-pill border border-border bg-card pr-4 pl-9 text-sm text-ink placeholder:text-faint focus:border-ink focus:outline-none"
               />
-            </div>
+            </form>
             <Link to="/" className="lg:hidden">
               <CarMark />
             </Link>

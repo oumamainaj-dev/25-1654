@@ -13,7 +13,7 @@ import { timeAgo } from "../../lib/time";
 const METHODS: { key: keyof SiteSettings; title: string; name: string; note: string }[] = [
   { key: "mpesa", title: "M-Pesa Paybill", name: "Paybill 400 200", note: "Shown on invoices and at checkout." },
   { key: "bank", title: "Bank transfer", name: "Bank / escrow transfer", note: "Shown as an option on invoices." },
-  { key: "card", title: "Card payments", name: "Card option", note: "No card gateway is connected yet — turning this on only advertises the option at checkout." },
+  { key: "card", title: "Card payments", name: "Card option", note: "Not available: no card gateway is connected yet. The switch is locked until one is set up." },
 ];
 
 export default function Settings() {
@@ -24,7 +24,11 @@ export default function Settings() {
   const [err, setErr] = useState("");
   useEffect(() => subscribeAllCustomers(setCustomers), []);
 
+  // Card payments stay off until a real gateway exists.
+  const on = (key: keyof SiteSettings) => key !== "card" && settings[key];
+
   async function toggle(key: keyof SiteSettings) {
+    if (key === "card") return;
     setErr("");
     try {
       const patch: Partial<SiteSettings> = {};
@@ -46,9 +50,9 @@ export default function Settings() {
               <p className="font-display text-lg font-semibold">{m.name}</p>
               <p className="text-xs text-muted">{m.note}</p>
               <div className="flex items-center justify-between">
-                <Chip tint={settings[m.key] ? "bg-acacia-soft" : "bg-paper-deep"} text={settings[m.key] ? "text-acacia" : "text-muted"}>{settings[m.key] ? "Enabled" : "Disabled"}</Chip>
-                <button type="button" role="switch" aria-checked={settings[m.key]} aria-label={`Toggle ${m.title}`} onClick={() => toggle(m.key)} className={"h-6 w-11 rounded-pill p-1 " + (settings[m.key] ? "bg-acacia" : "bg-paper-deep")}>
-                  <span className={"block h-4 w-4 rounded-pill bg-card " + (settings[m.key] ? "ml-5" : "")} />
+                <Chip tint={on(m.key) ? "bg-acacia-soft" : "bg-paper-deep"} text={on(m.key) ? "text-acacia" : "text-muted"}>{m.key === "card" ? "Unavailable" : on(m.key) ? "Enabled" : "Disabled"}</Chip>
+                <button type="button" role="switch" disabled={m.key === "card"} aria-checked={on(m.key)} aria-label={`Toggle ${m.title}`} onClick={() => toggle(m.key)} className={"h-6 w-11 rounded-pill p-1 disabled:cursor-not-allowed disabled:opacity-50 " + (on(m.key) ? "bg-acacia" : "bg-paper-deep")}>
+                  <span className={"block h-4 w-4 rounded-pill bg-card " + (on(m.key) ? "ml-5" : "")} />
                 </button>
               </div>
             </div>

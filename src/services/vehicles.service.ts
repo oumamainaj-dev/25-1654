@@ -5,11 +5,12 @@ import type { Vehicle } from "../data/vehicles";
 
 /** Live subscription — every screen that lists vehicles updates automatically
  *  the moment the admin panel adds, edits, or archives a vehicle. */
-export function subscribeVehicles(cb: (vehicles: Vehicle[]) => void) {
+export function subscribeVehicles(cb: (vehicles: Vehicle[]) => void, onError?: (e: unknown) => void) {
   return live(
     "vehicles",
     async () => check(await supabase.from("vehicles").select("*").order("year", { ascending: false })) as Vehicle[],
     cb,
+    onError,
   );
 }
 

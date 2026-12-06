@@ -6,7 +6,7 @@ import { useInvites, useStaffList } from "../../hooks/useDashboardData";
 import { subscribeAllCustomers, type CustomerProfile } from "../../services/users.service";
 import { ROLE_CAPS, STAFF_ROLES, addStaff, createInvite, removeStaff, setInviteStatus, setStaffRole, type StaffRole } from "../../services/staff.service";
 
-const CAPS = ["Manage vehicles", "View leads", "Edit charges", "Issue invoices", "Manage users", "Change settings"];
+const CAPS = ["Manage vehicles", "Handle leads", "Manage shipments", "Edit charges", "Issue invoices", "Manage users", "Change settings"];
 
 export default function Users() {
   const { staff: me, user } = useAuth();
@@ -59,10 +59,11 @@ export default function Users() {
 
       {open && isOwner ? (
         <DashCard title="Invite a staff member" className="mb-6">
+          <p className="px-5 pt-4 text-xs text-muted">No email is sent automatically. Record the invite, tell the person to create a customer account with this email on the site, then press “Grant access” beside them under Registered customers.</p>
           <div className="flex flex-wrap gap-3 p-5">
             <Field label="Email" className="max-w-sm"><input value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} placeholder="name@tescoauto.co.ke" type="email" /></Field>
             <Field label="Role"><select value={role} onChange={(e) => setRole(e.target.value as StaffRole)} className={selectCls}>{STAFF_ROLES.filter((r) => r !== "Owner").map((r) => <option key={r}>{r}</option>)}</select></Field>
-            <Button className="self-end" onClick={send}>Send invite</Button>
+            <Button className="self-end" onClick={send}>Record invite</Button>
           </div>
         </DashCard>
       ) : null}

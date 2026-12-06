@@ -31,7 +31,7 @@ function QuickSearch() {
       <div className="flex items-center justify-between gap-4">
         <p className="font-display text-sm font-semibold tracking-tight text-ink">Find your car</p>
         <span className="font-mono text-[10px] tracking-tight text-muted">
-          {vehicles.length} units in stock · updated today
+          {vehicles.length} {vehicles.length === 1 ? "unit" : "units"} in stock · live
         </span>
       </div>
       <div className="mt-4 grid gap-3 md:grid-cols-[1.1fr_1.1fr_0.8fr_1.1fr_auto]">
@@ -84,10 +84,16 @@ function QuickSearch() {
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border-soft pt-4">
         <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-faint">Popular</span>
-        {["Prado TX-L", "RAV4 Hybrid", "Hilux Double Cab", "Under 1.5M", "Ex-Dubai"].map((p) => (
+        {([
+          ["Prado", "?q=Prado"],
+          ["RAV4 Hybrid", "?q=RAV4&fuel=Hybrid"],
+          ["Hilux", "?q=Hilux"],
+          ["Under 1.5M", "?maxPrice=1500000"],
+          ["Ex-Dubai", "?origin=Dubai"],
+        ] as const).map(([p, qs]) => (
           <Link
             key={p}
-            to="/vehicles"
+            to={"/vehicles" + qs}
             className="rounded-pill border border-border px-2.5 py-1 font-mono text-[10px] tracking-tight text-ink-soft hover:border-ink hover:bg-paper-deep"
           >
             {p}
@@ -194,22 +200,24 @@ function Classes() {
       <div className="mt-10 grid gap-5 md:grid-cols-3">
         {order.map((k, i) => {
           const m = KLASS_META[k];
-          const sample = vehicles.filter((v) => v.klass === k).slice(0, 3);
+          const ofClass = vehicles.filter((v) => v.klass === k);
+          const sample = ofClass.slice(0, 3);
+          const prices = ofClass.map((v) => v.price);
           return (
             <Link
               key={k}
-              to="/vehicles"
+              to={"/vehicles?klass=" + encodeURIComponent(k)}
               className="group flex flex-col rounded-card border border-border bg-card p-6 hover:border-ink"
             >
               <div className="flex items-center justify-between">
                 <span className={"font-mono text-[11px] tracking-tight " + m.text}>0{i + 1}</span>
                 <Chip tint={m.tint} text={m.text}>
-                  {m.count} in stock
+                  {ofClass.length} in stock
                 </Chip>
               </div>
               <h3 className="mt-5 font-display text-2xl leading-tight font-semibold tracking-tight text-ink">{k}</h3>
               <p className="mt-2.5 flex-1 text-sm leading-relaxed text-muted">{m.blurb}</p>
-              <p className="mt-5 font-mono text-sm tracking-tight text-ink">{m.range}</p>
+              <p className="mt-5 font-mono text-sm tracking-tight text-ink">{prices.length ? `${kesShort(Math.min(...prices))} – ${kesShort(Math.max(...prices))}` : "No cars in this class yet"}</p>
               <div className={"mt-4 h-1 w-full rounded-pill " + m.tint}>
                 <div className={"h-1 rounded-pill " + m.bar} style={{ width: 30 + i * 24 + "%" }} />
               </div>
@@ -246,7 +254,7 @@ function Lifestyles() {
           return (
             <Link
               key={l}
-              to="/vehicles"
+              to={"/vehicles?life=" + encodeURIComponent(l)}
               className="group overflow-hidden rounded-card border border-border bg-card hover:border-ink"
             >
               <Photo id={m.photo} w={640} h={520} alt={m.label} className="aspect-[5/4]" />

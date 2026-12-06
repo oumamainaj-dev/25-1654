@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Pencil, Copy, Archive, Plus, X } from "lucide-react";
 import DashLayout, { DashCard } from "../../components/DashLayout";
 import { Button, Chip, Photo, inputCls, selectCls, Field, StatusDot } from "../../components/ui";
@@ -18,7 +19,8 @@ export default function Vehicles() {
   // Live data — was: import { vehicles } from "../../data/vehicles"
   const { vehicles } = useVehicles();
 
-  const [q, setQ] = useState("");
+  const [params] = useSearchParams();
+  const [q, setQ] = useState(params.get("q") ?? "");
   const [klass, setKlass] = useState("All");
   const [status, setStatus] = useState("All");
   const [panel, setPanel] = useState(false);
@@ -110,6 +112,18 @@ export default function Vehicles() {
     await createVehicle({ ...v, id: `TA-${Math.floor(Math.random() * 900 + 100)}`, slug: `${v.slug}-copy` });
   }
 
+  async function handleBulkRemove() {
+    const targets = vehicles.filter((v) => selected.includes(v.id));
+    if (!targets.length) return;
+    if (!window.confirm(`Permanently remove ${targets.length} vehicle(s) from the live catalogue? This cannot be undone.`)) return;
+    try {
+      for (const v of targets) await deleteVehicle(v.slug);
+      setSelected([]);
+    } catch (e) {
+      window.alert("Could not remove some vehicles: " + (e instanceof Error ? e.message : "unknown error"));
+    }
+  }
+
   async function handleArchive(v: Vehicle) {
     if (window.confirm(`Remove ${v.year} ${v.make} ${v.model} from the live catalogue?`)) {
       await deleteVehicle(v.slug);
@@ -148,9 +162,9 @@ export default function Vehicles() {
           ))}
         </select>
         {selected.length > 0 && (
-          <Chip tint="bg-flame-soft" text="text-flame">
-            {selected.length} selected · Archive
-          </Chip>
+          <Button size="sm" variant="outline" onClick={handleBulkRemove}>
+            <Archive className="h-4 w-4" />Remove {selected.length} selected from catalogue
+          </Button>
         )}
       </div>
 
@@ -284,7 +298,7 @@ export default function Vehicles() {
                     <div className="flex gap-2">
                       <button onClick={() => openEdit(v)}><Pencil className="h-4 w-4" /></button>
                       <button onClick={() => handleDuplicate(v)}><Copy className="h-4 w-4" /></button>
-                      <button onClick={() => handleArchive(v)}><Archive className="h-4 w-4" /></button>
+                      <button title="Remove from catalogue" aria-label="Remove from catalogue" onClick={() => handleArchive(v)}><Archive className="h-4 w-4" /></button>
                     </div>
                   </td>
                 </tr>

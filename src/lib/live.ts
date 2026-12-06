@@ -10,7 +10,7 @@ import { supabase } from "./supabase";
  */
 let counter = 0;
 
-export function live<T>(table: string, load: () => Promise<T>, cb: (value: T) => void): () => void {
+export function live<T>(table: string, load: () => Promise<T>, cb: (value: T) => void, onError?: (e: unknown) => void): () => void {
   let alive = true;
   let running = false;
   let again = false;
@@ -27,6 +27,7 @@ export function live<T>(table: string, load: () => Promise<T>, cb: (value: T) =>
     } catch (e) {
       // eslint-disable-next-line no-console
       console.error(`[live:${table}]`, e);
+      if (alive) onError?.(e);
     } finally {
       running = false;
     }
