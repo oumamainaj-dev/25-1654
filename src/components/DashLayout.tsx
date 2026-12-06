@@ -1,8 +1,8 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   Bell, Search, LayoutDashboard, Car, Users, Ship, Receipt, Settings, Newspaper,
-  Coins, ClipboardList, Images, Heart, Wrench, Landmark, UserRound, MessageCircle, LogOut, X,
+  Coins, ClipboardList, Images, Heart, Wrench, Landmark, UserRound, MessageCircle, LogOut, X, ChevronDown,
   Ship as ShipIcon, FileText, KeyRound, CalendarClock, UserPlus,
 } from "lucide-react";
 import { BRAND, whatsappUrl } from "../data/site";
@@ -69,7 +69,7 @@ function NotificationBell({ mode }: { mode: "admin" | "account" }) {
       </button>
 
       {open ? (
-        <div className="absolute right-0 z-50 mt-2 w-[340px] overflow-hidden rounded-card border border-border bg-card shadow-lift">
+        <div className="absolute right-[-3.5rem] z-50 mt-2 w-[min(340px,calc(100vw-2.5rem))] overflow-hidden sm:right-0 rounded-card border border-border bg-card shadow-lift">
           <div className="flex items-center justify-between border-b border-border px-4 py-3">
             <p className="font-display text-sm font-semibold tracking-tight text-ink">Notifications</p>
             <div className="flex items-center gap-2">
@@ -118,6 +118,81 @@ function NotificationBell({ mode }: { mode: "admin" | "account" }) {
             {markErr ? <span className="ml-3 font-mono text-[10px] text-flame">Could not update. Try again.</span> : null}
           </div>
         </div>
+      ) : null}
+    </div>
+  );
+}
+
+
+/** The name/email badge in the header: tap it for the account menu. On phones it also holds the page navigation,
+ *  because the side bar is hidden below the large-screen breakpoint. */
+function UserMenu({
+  mode, initials, name, sub, nav, pathname, onSignOut,
+}: {
+  mode: "admin" | "account";
+  initials: string;
+  name: string;
+  sub: string;
+  nav: { label: string; to: string; Icon: typeof Bell }[];
+  pathname: string;
+  onSignOut: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => { setOpen(false); }, [pathname]);
+  const item = "flex w-full items-center gap-2.5 rounded-md px-3 py-2.5 text-left text-[13px] tracking-tight text-ink-soft hover:bg-paper-deep";
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label="Open account menu"
+        className="flex items-center gap-2.5 rounded-pill border border-border bg-card py-1.5 pr-3 pl-1.5 hover:bg-paper-deep"
+      >
+        <span className="flex h-7 w-7 items-center justify-center rounded-pill bg-ink font-mono text-[11px] text-paper">{initials}</span>
+        <span className="hidden text-left sm:block">
+          <span className="block max-w-[180px] truncate text-[12px] leading-none font-medium tracking-tight text-ink">{name}</span>
+          <span className="mt-0.5 block font-mono text-[9px] text-muted">{sub}</span>
+        </span>
+        <ChevronDown strokeWidth={2} className={"h-3.5 w-3.5 text-muted transition-transform " + (open ? "rotate-180" : "")} />
+      </button>
+
+      {open ? (
+        <>
+          <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="fixed inset-0 z-40 cursor-default" />
+          <div role="menu" className="absolute right-0 z-50 mt-2 max-h-[80vh] w-[min(300px,calc(100vw-2.5rem))] overflow-y-auto rounded-card border border-border bg-card p-2 shadow-lift">
+            <div className="border-b border-border-soft px-3 py-2.5">
+              <p className="truncate text-[13px] font-medium text-ink">{name}</p>
+              <p className="font-mono text-[10px] text-muted">{mode === "admin" ? "Dealer panel" : "Customer panel"}</p>
+            </div>
+
+            <div className="py-1 lg:hidden">
+              {nav.map((n) => {
+                const Icon = n.Icon;
+                return (
+                  <Link key={n.to} to={n.to} className={item + (pathname === n.to ? " bg-ink text-paper hover:bg-ink" : "")}>
+                    <Icon strokeWidth={1.75} className="h-4 w-4" />{n.label}
+                  </Link>
+                );
+              })}
+              {mode === "account" ? (
+                <a href={whatsappUrl("Hello Tesco Auto, I need help with my account.")} target="_blank" rel="noopener noreferrer" className={item + " bg-acacia-soft text-acacia"}>
+                  <MessageCircle strokeWidth={1.75} className="h-4 w-4" />Chat with us on WhatsApp
+                </a>
+              ) : null}
+            </div>
+
+            <div className="border-t border-border-soft py-1">
+              {mode === "account" ? (
+                <Link to="/account/profile" className={item + " hidden lg:flex"}><UserRound strokeWidth={1.75} className="h-4 w-4" />Profile &amp; alerts</Link>
+              ) : null}
+              <Link to={mode === "admin" ? "/account" : "/admin"} className={item}><Heart strokeWidth={1.75} className="h-4 w-4" />{mode === "admin" ? "Customer view" : "Dealer view"}</Link>
+              <Link to="/" className={item}><LogOut strokeWidth={1.75} className="h-4 w-4" />Back to site</Link>
+              <button type="button" onClick={onSignOut} className={item + " text-flame hover:bg-flame-soft"}><LogOut strokeWidth={1.75} className="h-4 w-4" />Sign out</button>
+            </div>
+          </div>
+        </>
       ) : null}
     </div>
   );
@@ -278,19 +353,15 @@ export default function DashLayout({
             </Link>
             <div className="flex items-center gap-2.5">
               <NotificationBell mode={mode} />
-              <div className="flex items-center gap-2.5 rounded-pill border border-border bg-card py-1.5 pr-3.5 pl-1.5">
-                <span className="flex h-7 w-7 items-center justify-center rounded-pill bg-ink font-mono text-[11px] text-paper">
-                  {mode === "admin" ? (user?.email?.slice(0, 2).toUpperCase() ?? "AD") : (profile?.name ? profile.name.split(" ").map(w=>w[0]).slice(0,2).join("").toUpperCase() : "ME")}
-                </span>
-                <div className="hidden sm:block">
-                  <p className="text-[12px] leading-none font-medium tracking-tight text-ink">
-                    {mode === "admin" ? (user?.email ?? "Not signed in") : (profile?.name || user?.email || "My account")}
-                  </p>
-                  <p className="mt-0.5 font-mono text-[9px] text-muted">
-                    {mode === "admin" ? "Staff" : (profile?.since ? "Customer since " + profile.since : "")}
-                  </p>
-                </div>
-              </div>
+              <UserMenu
+                mode={mode}
+                pathname={pathname}
+                nav={nav}
+                initials={mode === "admin" ? (user?.email?.slice(0, 2).toUpperCase() ?? "AD") : (profile?.name ? profile.name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase() : (user?.email?.slice(0, 2).toUpperCase() ?? "ME"))}
+                name={mode === "admin" ? (user?.email ?? "Not signed in") : (profile?.name || user?.email || "My account")}
+                sub={mode === "admin" ? "Staff" : (profile?.since ? "Customer since " + profile.since : "Signed in")}
+                onSignOut={async () => { await logout(); navigate("/"); }}
+              />
             </div>
           </div>
         </header>
