@@ -22,7 +22,9 @@ td{padding:10px 0;border-bottom:1px solid #ddd}.t td{font-weight:bold;font-size:
 <tr><td class="m">VAT (16%) included</td><td class="m" style="text-align:right">${kes(vat)}</td></tr>
 <tr class="t"><td>Total</td><td style="text-align:right">${kes(inv.amount)}</td></tr></table>
 <div class="p">Pay via M-Pesa Paybill 400 200 · Account ${esc(inv.no)}</div>
-<script>window.onload=function(){window.print()}</script></body></html>`);
+</body></html>`);
   w.document.close();
+  // Printed from here, not from an inline <script>, because the site's security headers forbid inline scripts.
+  setTimeout(() => { try { w.focus(); w.print(); } catch { /* user can print manually */ } }, 400);
   return true;
 }

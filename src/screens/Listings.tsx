@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { SlidersHorizontal, X, LayoutGrid, Rows3, SearchX } from "lucide-react";
 import SiteLayout, { PageHero } from "../components/SiteLayout";
 import VehicleCard from "../components/VehicleCard";
-import { Button, Chip, Photo, Section, inputCls, selectCls, Stars, StatusDot } from "../components/ui";
+import { Button, Chip, Photo, Section, inputCls, selectCls, StatusDot } from "../components/ui";
 import {
   kes, kesShort, PHOTO, realPhoto,
   type Klass, type Lifestyle, type Origin,
@@ -397,7 +397,6 @@ export default function Listings() {
                         {(v.mileage / 1000).toFixed(0)}k km · {v.fuel} · {v.gearbox} · {v.origin}
                       </p>
                     </div>
-                    <Stars n={v.rating} className="hidden md:inline" />
                     <span className="hidden items-center gap-1.5 font-mono text-[10px] text-muted sm:inline-flex">
                       <StatusDot status={v.status} /> {v.status}
                     </span>

@@ -2,15 +2,24 @@ import type { ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   Phone, MapPin, MessageCircle, Search, ChevronDown, Instagram,
-  Facebook, Twitter, Music2, User, LayoutDashboard, Menu,
+  Facebook, Music2, User, LayoutDashboard, Menu,
 } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { BRAND, NAV, FOOTER_NAV, SOCIAL_LINKS, SOCIAL_FALLBACK, whatsappUrl } from "../data/site";
 import { Button, CarMark, Chip } from "./ui";
 
+/** The X (formerly Twitter) logo. lucide-react only ships the old bird, so this is a small inline SVG that takes the same className. */
+function XIcon({ className }: { className?: string; strokeWidth?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+  );
+}
+
 const SOCIALS = [
-  { Icon: Twitter, label: "X", tint: "hover:bg-ink hover:text-paper" },
+  { Icon: XIcon, label: "X", tint: "hover:bg-ink hover:text-paper" },
   { Icon: Instagram, label: "Instagram", tint: "hover:bg-plum hover:text-white" },
   { Icon: Music2, label: "TikTok", tint: "hover:bg-flame hover:text-white" },
   { Icon: MessageCircle, label: "WhatsApp", tint: "hover:bg-acacia hover:text-white" },

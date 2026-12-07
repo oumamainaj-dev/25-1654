@@ -16,6 +16,7 @@ export default function TrackShipment() {
   const [searched, setSearched] = useState("");
   const [shipment, setShipment] = useState<PublicShipment | null>(null);
   const [status, setStatus] = useState<"idle" | "loading" | "notfound" | "error">("idle");
+  const [errorMsg, setErrorMsg] = useState("");
 
   const lookup = useCallback(async (q: string, quiet = false) => {
     if (!quiet) setStatus("loading");
@@ -28,9 +29,10 @@ export default function TrackShipment() {
         setShipment(null);
         setStatus("notfound");
       }
-    } catch {
+    } catch (err) {
       if (!quiet) {
         setShipment(null);
+        setErrorMsg(err instanceof Error ? err.message : "");
         setStatus("error");
       }
     }
@@ -68,7 +70,7 @@ export default function TrackShipment() {
             onKeyDown={(e) => {
               if (e.key === "Enter") track();
             }}
-            placeholder="e.g. TA-SHP-1234"
+            placeholder="e.g. TA-SHP-7K2M-9QXD"
             className={inputCls}
           />
           <Button onClick={track} disabled={status === "loading" || !query.trim()}>
@@ -82,7 +84,7 @@ export default function TrackShipment() {
           </p>
         ) : null}
         {status === "error" ? (
-          <p className="mt-3 text-xs text-flame">Could not look that up right now. Check your connection and try again.</p>
+          <p className="mt-3 text-xs text-flame">{errorMsg || "Could not look that up right now. Check your connection and try again."}</p>
         ) : null}
 
         {shipment ? (

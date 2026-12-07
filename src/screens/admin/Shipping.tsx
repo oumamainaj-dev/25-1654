@@ -5,15 +5,28 @@ import RouteMap from "../../components/RouteMap";
 import LiveVesselTraffic from "../../components/LiveVesselTraffic";
 import { Button, Chip, inputCls, selectCls, Field } from "../../components/ui";
 import { SHIP_STAGES, CORRIDORS } from "../../data/site";
-import { useShipments } from "../../hooks/useDashboardData";
+import { useShipments, useLeads } from "../../hooks/useDashboardData";
 import { useVehicles } from "../../hooks/useVehicles";
 import { subscribeAllCustomers, type CustomerProfile } from "../../services/users.service";
 import { advanceShipmentStage, updateShipmentMmsi, createShipment, type Shipment } from "../../services/shipments.service";
 
 const EMPTY_FORM = {
   vehicle: "", vessel: "", origin: CORRIDORS[0]?.origin ?? "Yokohama, Japan",
-  eta: "", etaDays: 14, customer: "", customerUid: "", bl: "",
+  eta: "", etaDays: 14, customer: "", customerUid: "", bl: "", leadId: "",
 };
+
+// Customer requests that can turn into a shipment.
+const SHIPPABLE_REQUESTS = ["Reservation", "Purchase", "Enquiry"];
+
+/** Long, random, unguessable shipment ID, e.g. TA-SHP-7K2M-9QXD (about 1 trillion combinations).
+ *  Letters that look alike (O/0, I/1) are left out so customers can read it out over the phone. */
+function newShipmentId() {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const bytes = new Uint8Array(8);
+  crypto.getRandomValues(bytes);
+  const c = Array.from(bytes, (b) => alphabet[b % alphabet.length]);
+  return "TA-SHP-" + c.slice(0, 4).join("") + "-" + c.slice(4).join("");
+}
 
 export default function Shipping() {
   const [sel, setSel] = useState(0);
@@ -22,9 +35,12 @@ export default function Shipping() {
   const [form, setForm] = useState(EMPTY_FORM);
   const { shipments } = useShipments();
   const { vehicles } = useVehicles();
+  const { leads } = useLeads();
   const [customers, setCustomers] = useState<CustomerProfile[]>([]);
   useEffect(() => subscribeAllCustomers(setCustomers), []);
   const s = shipments[sel];
+
+  const requests = leads.filter((l) => SHIPPABLE_REQUESTS.includes(l.type));
 
   function field<K extends keyof typeof EMPTY_FORM>(key: K) {
     return {
@@ -34,9 +50,23 @@ export default function Shipping() {
     };
   }
 
+  /** Pick a customer request: fills the customer's name and links their account when one exists. */
+  function pickRequest(id: string) {
+    const lead = requests.find((l) => l.id === id);
+    if (!lead) {
+      setForm((f) => ({ ...f, leadId: "" }));
+      return;
+    }
+    const email = lead.email?.toLowerCase();
+    const account =
+      customers.find((c) => c.uid === lead.customerUid) ??
+      (email ? customers.find((c) => c.email?.toLowerCase() === email) : undefined);
+    setForm((f) => ({ ...f, leadId: id, customer: lead.name, customerUid: account?.uid ?? "" }));
+  }
+
   async function handleCreate() {
     if (!form.vehicle || !form.customer) return;
-    const id = "TA-SHP-" + Math.floor(1000 + Math.random() * 8999);
+    const id = newShipmentId();
     const shipment: Shipment = {
       id,
       vehicle: form.vehicle,
@@ -69,6 +99,21 @@ export default function Shipping() {
       {panel && (
         <DashCard title="Book a new shipment" className="mb-6">
           <div className="grid gap-3 p-5 md:grid-cols-3">
+            <Field label="Start from a customer request (optional)" className="md:col-span-3">
+              <select className={selectCls} value={form.leadId} onChange={(e) => pickRequest(e.target.value)}>
+                <option value="">None — choose the customer below</option>
+                {requests.map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {l.ref} · {l.name}{l.vehicle ? ` · ${l.vehicle}` : ""} · {l.status}
+                  </option>
+                ))}
+              </select>
+              {form.leadId && !form.customerUid ? (
+                <p className="mt-2 font-mono text-[10px] text-gold">
+                  This customer has no account yet, so the shipment will not appear in their garage until they sign up and you link it.
+                </p>
+              ) : null}
+            </Field>
             <Field label="Vehicle" className="md:col-span-2">
               <select className={selectCls} {...field("vehicle")}>
                 <option value="">Select a vehicle in stock…</option>

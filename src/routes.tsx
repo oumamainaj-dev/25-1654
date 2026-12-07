@@ -23,6 +23,7 @@ import AdminShipping from "./screens/admin/Shipping";
 import AdminCharges from "./screens/admin/Charges";
 import AdminInvoices from "./screens/admin/Invoices";
 import AdminContent from "./screens/admin/Content";
+import AdminAbout from "./screens/admin/About";
 import AdminUsers from "./screens/admin/Users";
 import AdminSettings from "./screens/admin/Settings";
 import AccountOverview from "./screens/account/Overview";
@@ -62,6 +63,7 @@ export default function AppRoutes() {
       <Route path="/admin/charges" element={<ProtectedRoute mode="admin"><AdminCharges /></ProtectedRoute>} />
       <Route path="/admin/invoices" element={<ProtectedRoute mode="admin"><AdminInvoices /></ProtectedRoute>} />
       <Route path="/admin/content" element={<ProtectedRoute mode="admin"><AdminContent /></ProtectedRoute>} />
+      <Route path="/admin/about" element={<ProtectedRoute mode="admin"><AdminAbout /></ProtectedRoute>} />
       <Route path="/admin/users" element={<ProtectedRoute mode="admin"><AdminUsers /></ProtectedRoute>} />
       <Route path="/admin/settings" element={<ProtectedRoute mode="admin"><AdminSettings /></ProtectedRoute>} />
 

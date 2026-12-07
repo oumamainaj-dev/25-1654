@@ -608,7 +608,6 @@ export default function VehicleDetail() {
                 {v.year} {v.make} {v.model}
               </h1>
               <div className="mt-3 flex items-center gap-3">
-                <Stars n={v.rating} />
                 <span className="font-mono text-[11px] text-muted">
                   Stock {v.id}
                 </span>

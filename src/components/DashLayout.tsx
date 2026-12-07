@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   Bell, Search, LayoutDashboard, Car, Users, Ship, Receipt, Settings, Newspaper,
   Coins, ClipboardList, Images, Heart, Wrench, Landmark, UserRound, MessageCircle, LogOut, X, ChevronDown,
-  Ship as ShipIcon, FileText, KeyRound, CalendarClock, UserPlus,
+  Ship as ShipIcon, FileText, KeyRound, CalendarClock, UserPlus, Info,
 } from "lucide-react";
 import { BRAND, whatsappUrl } from "../data/site";
 import { CarMark, Chip } from "./ui";
@@ -21,6 +21,7 @@ export const ADMIN_NAV = [
   { label: "Import charges", to: "/admin/charges", Icon: Coins },
   { label: "Invoices", to: "/admin/invoices", Icon: Receipt },
   { label: "Content", to: "/admin/content", Icon: Newspaper },
+  { label: "About page", to: "/admin/about", Icon: Info },
   { label: "Users & roles", to: "/admin/users", Icon: Users },
   { label: "Security & settings", to: "/admin/settings", Icon: Settings },
 ];
