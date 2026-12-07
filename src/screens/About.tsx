@@ -1,8 +1,9 @@
 import { ArrowRight, Car, Check, Landmark, MapPin, Ship, Wrench } from "lucide-react";
 import SiteLayout, { PageHero } from "../components/SiteLayout";
 import { Button, Card, Photo, Section, SectionHead } from "../components/ui";
-import { BRAND, CORRIDORS, SHOWROOMS, TEAM } from "../data/site";
+import { BRAND, CORRIDORS, SHOWROOMS } from "../data/site";
 import { useVehicles } from "../hooks/useVehicles";
+import { useMilestones, useTeam } from "../hooks/useAbout";
 import { PHOTO } from "../data/vehicles";
 
 const WHAT_WE_DO = [
@@ -29,6 +30,8 @@ const PROMISES = [
 
 export default function About() {
   const { vehicles: stock } = useVehicles();
+  const team = useTeam();
+  const milestones = useMilestones();
   return (
     <SiteLayout>
       <PageHero
@@ -115,17 +118,37 @@ export default function About() {
         </div>
       </Section>
 
-      {TEAM.length ? (
+      {milestones.length ? (
+        <Section className="pt-14">
+          <SectionHead eyebrow="Our story" title="How we got here." />
+          <div className="mt-8 grid gap-3">
+            {milestones.map((m) => (
+              <div key={m.id} className="grid gap-3 rounded-card border border-border bg-card p-5 md:grid-cols-[100px_1fr] md:items-center">
+                <span className="font-display text-2xl font-semibold text-flame">{m.year}</span>
+                <p className="text-sm leading-relaxed text-ink-soft">{m.text}</p>
+              </div>
+            ))}
+          </div>
+        </Section>
+      ) : null}
+
+      {team.length ? (
         <Section className="pt-14">
           <SectionHead eyebrow="The people" title="A team that knows the route." />
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {TEAM.map((t) => (
-              <Card key={t.name} className="overflow-hidden">
-                <Photo id={t.photo} w={500} h={500} alt={t.name} className="aspect-square" />
+            {team.map((t) => (
+              <Card key={t.id} className="overflow-hidden">
+                {t.photo ? (
+                  <Photo id={t.photo} w={500} h={500} alt={t.name} className="aspect-square" />
+                ) : (
+                  <div className="flex aspect-square items-center justify-center bg-paper-deep font-display text-5xl font-semibold text-flame">
+                    {t.name.split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join("").toUpperCase()}
+                  </div>
+                )}
                 <div className="p-4">
                   <p className="font-display font-semibold text-ink">{t.name}</p>
                   <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.12em] text-flame">{t.role}</p>
-                  <p className="mt-3 text-xs leading-relaxed text-muted">{t.note}</p>
+                  {t.note ? <p className="mt-3 text-xs leading-relaxed text-muted">{t.note}</p> : null}
                 </div>
               </Card>
             ))}
