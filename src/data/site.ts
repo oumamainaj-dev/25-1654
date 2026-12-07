@@ -75,12 +75,11 @@ export const CORRIDORS = [
 
 export const IMPORT_CHARGES = [
   { code: "KRA", label: "Import duty", basis: "25% of customs value", amount: 1_312_500, body: "Kenya Revenue Authority" },
-  { code: "KRA", label: "Excise duty", basis: "20% of (CIF + duty)", amount: 1_312_500, body: "Kenya Revenue Authority" },
+  { code: "KRA", label: "Excise duty", basis: "20% (up to 1,500 cc) or 25% (above) of (CIF + duty)", amount: 1_312_500, body: "Kenya Revenue Authority" },
   { code: "KRA", label: "VAT", basis: "16% of (CIF + duty + excise)", amount: 1_260_000, body: "Kenya Revenue Authority" },
   { code: "KRA", label: "Import Declaration Fee", basis: "3.5% of customs value", amount: 183_750, body: "Kenya Revenue Authority" },
   { code: "KRA", label: "Railway Development Levy", basis: "2% of customs value", amount: 105_000, body: "Kenya Revenue Authority" },
   { code: "KPA", label: "Port handling & storage", basis: "Per unit, 4 free days", amount: 38_400, body: "Kenya Ports Authority" },
-  { code: "INS", label: "Marine insurance", basis: "1.5% of CIF value", amount: 78_750, body: "Jubilee Marine Cargo" },
   { code: "NTSA", label: "Registration fee", basis: "Fixed, private saloon", amount: 15_500, body: "NTSA" },
   { code: "NTSA", label: "KD number plates", basis: "Pair, reflective", amount: 3_050, body: "NTSA" },
   { code: "AGT", label: "Clearing agent service", basis: "Flat fee per unit", amount: 45_000, body: "Tesco Clearing Ltd" },
@@ -127,20 +126,29 @@ export const PARTS = [
   { name: "LED headlamp bulb pair H4", sku: "TA-P-1402", price: 4600, stock: 55, fits: "Probox, Vitz, Fit", photo: PHOTO.keys },
 ];
 
+/** Insurers a customer can ask us to request a quote from. Each insurer sets its own rate, so none is shown here,
+ *  and listing a name does not imply a partnership. */
 export const INSURERS = [
-  { name: "Jubilee Allianz", premium: "3.8%", perks: "Free towing 200 km, courtesy car 5 days", tint: "bg-sky-soft", text: "text-sky" },
-  { name: "APA Insurance", premium: "4.1%", perks: "Excess protector, political risk cover", tint: "bg-clay-soft", text: "text-clay" },
-  { name: "Britam", premium: "3.6%", perks: "Windscreen KES 60K, no-claim rebate", tint: "bg-acacia-soft", text: "text-acacia" },
-  { name: "CIC General", premium: "4.4%", perks: "Comprehensive + passenger legal liability", tint: "bg-plum-soft", text: "text-plum" },
+  { name: "Jubilee Allianz", tint: "bg-sky-soft", text: "text-sky" },
+  { name: "APA Insurance", tint: "bg-clay-soft", text: "text-clay" },
+  { name: "Britam", tint: "bg-acacia-soft", text: "text-acacia" },
+  { name: "CIC General", tint: "bg-plum-soft", text: "text-plum" },
 ];
 
+/** The kinds of motor cover, in plain English. */
+export const COVER_TYPES = [
+  { name: "Third-party only", price: "Flat KES 5,000–15,000 a year (private car)", text: "The legal minimum. Pays for injury to other people and damage to their property. Does not repair your own car.", tint: "bg-sky-soft", color: "text-sky" },
+  { name: "Third-party, fire & theft", price: "Between the two; the insurer quotes it", text: "Third-party cover plus your own car if it is stolen or burnt. Does not cover accident damage to your car.", tint: "bg-gold-soft", color: "text-gold" },
+  { name: "Comprehensive", price: "About 3%–7.5% of the car's value a year", text: "Third-party cover plus repair or replacement of your own car after an accident, fire or theft. Most lenders require it.", tint: "bg-acacia-soft", color: "text-acacia" },
+  { name: "Optional add-ons", price: "Extra premium, set by the insurer", text: "Windscreen cover, excess protector, political violence and terrorism cover, courtesy car and roadside assistance.", tint: "bg-plum-soft", color: "text-plum" },
+];
+/** Indicative facility types. Real rates, terms and deposits are set by each lender at approval. */
 export const LENDERS = [
-  { name: "NCBA Asset Finance", rate: 13.5, maxTerm: 60, deposit: 20 },
-  { name: "Absa Vehicle Loan", rate: 14.2, maxTerm: 60, deposit: 15 },
-  { name: "Stanbic Vehicle & Asset", rate: 13.9, maxTerm: 72, deposit: 20 },
-  { name: "Co-op Bank Asset Finance", rate: 14.8, maxTerm: 48, deposit: 10 },
+  { name: "Commercial bank, standard", rate: 14, maxTerm: 60, deposit: 20 },
+  { name: "Commercial bank, long term", rate: 14.5, maxTerm: 72, deposit: 20 },
+  { name: "Low-deposit facility", rate: 15.5, maxTerm: 48, deposit: 10 },
+  { name: "SACCO or employer scheme", rate: 12.5, maxTerm: 48, deposit: 10 },
 ];
-
 export const POSTS = [
   {
     slug: "hybrid-battery-kenya",
@@ -185,33 +193,75 @@ export const FAQS = [
   {
     group: "Financing",
     items: [
-      { q: "How much deposit do I need?", a: "Each lender sets its own deposit, as a percentage of the vehicle price. The financing calculator gives you an estimate, and the lender confirms the exact figure in its offer." },
+      { q: "How much deposit do I need?", a: "Each lender sets its own deposit as a percentage of the vehicle price. The financing calculator gives you an estimate, and the lender confirms the exact figure in its offer." },
+      { q: "What documents do lenders ask for?", a: "Usually a national ID or passport, your KRA PIN certificate, recent payslips (or business statements if you are self-employed), three to six months of bank statements, and our proforma invoice for the car. Each lender has its own checklist, and our finance desk tells you which one applies." },
+      { q: "How is my monthly instalment worked out?", a: "On a reducing balance: principal × monthly rate × (1 + rate)^months ÷ ((1 + rate)^months − 1). The calculator on the Financing page uses this formula. It does not include lender fees, insurance or a tracking device." },
+      { q: "What do I pay besides the instalment?", a: "Lenders commonly charge an arrangement or processing fee and a valuation fee, and usually require comprehensive insurance and a vehicle tracking device. The lender is also recorded as an interested party on the logbook until the loan is cleared. All of this should be in your offer letter." },
       { q: "Can I get financing on an imported car before it arrives?", a: "Often, depending on the lender. Some lenders will issue an offer letter against the Bill of Lading and our proforma invoice, with disbursement on clearing. Our finance desk confirms what each lender will do for your case." },
-      { q: "Do you finance private-purchase or only your stock?", a: "Our lending partners fund vehicles bought through us. For a private purchase we can still run the AA inspection and valuation so your own bank has what it needs." },
+      { q: "Do you finance private-purchase or only your stock?", a: "Our lending partners fund vehicles bought through us. For a private purchase we can still run an inspection and valuation so your own bank has what it needs." },
+      { q: "Can I settle the loan early?", a: "Most lenders allow it, and some charge an early-settlement fee. Check the terms in your offer letter before you sign." },
     ],
   },
   {
     group: "Shipping & import",
     items: [
-      { q: "How long does a car from Japan take to reach me?", a: "28–34 days on the water to Mombasa, then 5–9 days clearing, then 1–2 days on the truck to Nairobi. We show every stage live on your dashboard." },
+      { q: "How long does a car from Japan take to reach me?", a: "Typically 28–34 days on the water to Mombasa, then 5–9 days clearing, then 1–2 days on the truck to Nairobi. Timings move with shipping schedules and port conditions. Every stage shows in your account." },
+      { q: "How is import duty calculated?", a: "KRA values the car from its Current Retail Selling Price (CRSP) list, not from your invoice. On that customs value: import duty is 25%; excise duty is 20% (engines up to 1,500 cc) or 25% (above 1,500 cc) on the value plus duty; VAT is 16% on the value plus duty plus excise; and the Import Declaration Fee (3.5%) and Railway Development Levy (2%) are charged on the value. The calculator on the Shipping page does this sum for you." },
       { q: "Who pays KRA duty and KPA charges?", a: "You do. We show an estimate of the full figure before you commit, and the final amount is the KRA assessment issued for your vehicle, which we share with you before you pay. The breakdown on our Shipping page is illustrative." },
-      { q: "What is the eight-year rule?", a: "Kenya limits the import of used vehicles by age. KEBS has announced that from 1 January 2027 only right-hand-drive vehicles first registered on or after 1 January 2020 may enter the country, and 2019-registered vehicles must arrive by 31 December 2026. Rules change, so ask us to confirm the current position for the exact car you want." },
+      { q: "What age of car can I import?", a: "Kenya limits the import of used vehicles by age. KEBS has announced that from 1 January 2027 only right-hand-drive vehicles first registered on or after 1 January 2020 may enter the country, and 2019-registered vehicles must arrive by 31 December 2026. Rules change, so ask us to confirm the current position for the exact car you want." },
+      { q: "What inspections and documents are needed?", a: "Used vehicles from Japan, the UAE, the UK, Thailand and South Africa need a KEBS Certificate of Roadworthiness from the approved pre-export inspection company before they ship. You will also need your ID or passport and KRA PIN, and we handle the Bill of Lading, invoice, export and de-registration papers." },
+      { q: "What happens after the car is cleared at Mombasa?", a: "Once duty is paid and the car is released, we apply for registration with NTSA and arrange number plates and delivery. The time NTSA takes varies, and we show the status in your account." },
+      { q: "How can I track my shipment?", a: "Enter your shipment ID or Bill of Lading number on the Shipping page, or open Shipping in your account to see every shipment linked to you. You can only see your own shipments." },
+    ],
+  },
+  {
+    group: "Insurance",
+    items: [
+      { q: "Is car insurance compulsory in Kenya?", a: "Yes. Kenyan law requires at least third-party cover for every vehicle on the road. Lenders normally require comprehensive cover while you still owe on the car." },
+      { q: "What is the difference between third-party and comprehensive?", a: "Third-party only pays for injury to other people and damage to their property. Third-party, fire and theft adds your own car if it is stolen or burnt. Comprehensive also repairs or replaces your own car after an accident." },
+      { q: "How much does insurance cost?", a: "These are market ranges, not quotes. Comprehensive is commonly 3%–7.5% of the car's value a year, with a minimum premium of about KES 37,500. Third-party only is a flat KES 5,000–15,000 a year for a private car. Insurers add the 0.2% Insurance Training Levy, the 0.25% Policyholders Compensation Fund levy and KES 40 stamp duty. The insurer sets your final rate." },
+      { q: "What affects my premium?", a: "The car's value, age, make, engine size and how you use it, your driving and claims history, where it is kept, and any add-ons you choose." },
+      { q: "What add-ons can I buy?", a: "Common ones are windscreen cover, an excess protector (which reduces what you pay when you claim), political violence and terrorism cover, a courtesy car, and roadside assistance. Each costs extra and the limits differ by insurer, so compare the policy wording." },
+      { q: "Can you arrange insurance for me?", a: "Yes. Choose an insurer in the quote form on the Financing page and we request a quote for you. The insurer underwrites and issues the policy; we are not an insurer." },
+      { q: "What do I do after an accident?", a: "Make sure everyone is safe and call emergency services if anyone is hurt. Take photos, do not admit fault, report to the police where required, and tell your insurer as soon as you can and within the time your policy states. Use the garages your insurer approves." },
+    ],
+  },
+  {
+    group: "Roadside assistance",
+    items: [
+      { q: "What does roadside assistance cover?", a: "Typically towing after a breakdown or accident, a jump start, a spare-wheel change, fuel delivery and help if you are locked out. Distance limits and the number of call-outs differ by provider and are listed in the terms." },
+      { q: "Is it included with my car?", a: "Some of our vehicles come with a roadside package. If yours does, it is named on your invoice together with what it covers. Otherwise you can add it through your insurer or buy a separate membership." },
+      { q: "Does my insurance include it?", a: "Not always. Many insurers offer roadside assistance as an optional add-on, so ask for it when you get your quote." },
+      { q: "Who do I call if I break down?", a: "Call the number on your roadside card or policy. If you are not sure, call us on " + BRAND.phone + " and we will point you to the right provider." },
     ],
   },
   {
     group: "Warranty & servicing",
     items: [
-      { q: "What warranty comes with a used import?", a: "Six months or 10,000 km on engine and gearbox, in writing. Hybrid battery packs carry twelve months. Wear items — pads, tyres, wipers, bulbs — are excluded." },
+      { q: "What warranty comes with a used import?", a: "Six months or 10,000 km on engine and gearbox, in writing. Hybrid battery packs carry twelve months. Wear items such as pads, tyres, wipers and bulbs are excluded." },
       { q: "Do I have to service with you to keep the warranty?", a: "The first two services, yes, at our Kiambu Road workshop. After that any NTSA-registered garage is fine as long as you keep the invoices." },
-      { q: "Is roadside assistance included?", a: "Some vehicles come with a roadside assistance package. If yours does, it is named on your invoice together with what it covers. Ask our team about the cover on the car you are considering." },
+      { q: "How often should I service my car?", a: "Follow the schedule in your owner's manual. As a rule of thumb, change engine oil and the oil filter about every 5,000 km on mineral oil, or every 7,500–10,000 km on synthetic oil, and book a major service every 20,000–40,000 km. Dust, heat and stop-start traffic in Kenya favour the shorter end." },
+      { q: "What is the difference between a minor and a major service?", a: "A minor service covers engine oil, filters and a multi-point inspection. A major service adds spark plugs, all filters, brake fluid and a coolant flush. The Service & Parts page lists current prices and how long each takes." },
+      { q: "How long does a hybrid battery last?", a: "Many last eight to ten years or more, depending on use and climate. Our hybrid battery health check gives a cell-level report, so you know its condition before it becomes a problem." },
+      { q: "How do I book a service?", a: "Open Service & Parts, pick the service and a date, and we confirm by phone. If you have an account, your service history is kept in your garage." },
     ],
   },
   {
     group: "Buying & trade-in",
     items: [
       { q: "Can I reserve a car online?", a: "A KES 50,000 refundable deposit via M-Pesa or bank escrow holds any unit for seven days. It comes off the purchase price or comes back to you." },
+      { q: "Can I test drive or inspect the car first?", a: "Yes. Book a test drive and bring your driving licence and ID. You are welcome to bring your own mechanic, or book our pre-purchase inspection from the Service & Parts page." },
       { q: "How is my trade-in valued?", a: "Model, year, mileage and condition give an instant online range. A 40-minute physical inspection converts that range into a firm written offer valid for 14 days." },
       { q: "Do you deliver outside Nairobi?", a: "Nationwide on covered transport. The price depends on the county and on whether the car goes by covered truck, is driven, or goes on a trailer; the Shipping page has a calculator." },
+      { q: "What do I get at handover?", a: "The keys, the inspection report, your registration and logbook status, warranty and insurance papers, and a handover checklist that we go through with you." },
+    ],
+  },
+  {
+    group: "Your account & privacy",
+    items: [
+      { q: "Do I need an account?", a: "No, you can browse and send enquiries without one. An account lets you save cars, track shipments, upload documents, see invoices and keep your service history." },
+      { q: "Are my documents safe?", a: "Documents you upload are kept in private storage that only you and our authorised staff can open. They are never shown on the public site." },
+      { q: "How do I delete my account?", a: "Open your profile and use the delete option. Records we must keep by law, such as invoices, may be retained. Our Privacy Policy explains what we keep and for how long." },
     ],
   },
 ];

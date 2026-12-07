@@ -3,6 +3,7 @@ import { Check, Shield, Upload } from "lucide-react";
 import DashLayout, { DashCard } from "../../components/DashLayout";
 import { Button, Chip, Field, inputCls, selectCls } from "../../components/ui";
 import { INSURERS, LENDERS } from "../../data/site";
+import { premiumRange, type CoverType } from "../../lib/insurance";
 import { kes } from "../../data/vehicles";
 import { useAuth } from "../../context/AuthContext";
 import { useMyLeads, useMyProfile } from "../../hooks/useDashboardData";
@@ -27,6 +28,7 @@ export default function Finance() {
   const [deposit, setDeposit] = useState(20);
   const [months, setMonths] = useState(48);
   const [price, setPrice] = useState(application?.amount ?? 5000000);
+  const [cover, setCover] = useState<CoverType>("Comprehensive");
   useEffect(() => { if (application?.amount) setPrice(application.amount); }, [application?.id, application?.amount]);
   const [uploading, setUploading] = useState<string | null>(null);
   const [msg, setMsg] = useState("");
@@ -36,7 +38,8 @@ export default function Finance() {
 
   const L = LENDERS.find((x) => x.name === lender) ?? LENDERS[0];
   const term = Math.min(months, L.maxTerm);
-  const principal = Math.round(price * (1 - deposit / 100));
+  const dep = Math.max(deposit, L.deposit);
+  const principal = Math.round(price * (1 - dep / 100));
   const r = L.rate / 100 / 12;
   const emi = useMemo(() => {
     if (principal <= 0) return 0;
@@ -95,7 +98,7 @@ export default function Finance() {
         type: "Enquiry",
         vehicle: kind === "quote" ? `[Insurance] ${label} quote` : "[Insurance] Certificate copy requested",
         when: "ASAP",
-        message: kind === "quote" ? `Customer accepted the ${label} indicative quote of ${kes(Math.round((price * parseFloat(INSURERS.find((i) => i.name === label)?.premium ?? "0")) / 100))}/yr on a ${kes(price)} vehicle.` : "Customer asked for a copy of their insurance certificate.",
+        message: kind === "quote" ? `Customer asked ${label} for a ${cover} quote on a ${kes(price)} vehicle. Indicative range ${kes(premiumRange(price, cover).low)}–${kes(premiumRange(price, cover).high)} a year.` : "Customer asked for a copy of their insurance certificate.",
         customerUid: user.uid,
       });
       setRequested((s) => new Set(s).add(id));
@@ -145,7 +148,7 @@ export default function Finance() {
             <div className="space-y-4 p-5">
               <Field label="Vehicle price (KES)"><input type="number" min={0} step={50000} value={price} onChange={(e) => setPrice(Math.max(0, Number(e.target.value)))} className={inputCls} /></Field>
               <Field label="Lender"><select value={lender} onChange={(e) => setLender(e.target.value)} className={selectCls}>{LENDERS.map((x) => <option key={x.name}>{x.name}</option>)}</select></Field>
-              <Field label={"Deposit " + deposit + "%"}><input type="range" min="10" max="60" step="5" value={deposit} onChange={(e) => setDeposit(+e.target.value)} className="w-full accent-sky" /></Field>
+              <Field label={"Deposit " + dep + "%"}><input type="range" min={L.deposit} max="60" step="5" value={dep} onChange={(e) => setDeposit(+e.target.value)} className="w-full accent-sky" /></Field>
               <div className="flex gap-2">
                 {[24, 36, 48, 60].map((m) => (
                   <button key={m} disabled={m > L.maxTerm} onClick={() => setMonths(m)} className={"flex-1 rounded-md border py-2 font-mono text-[11px] disabled:opacity-40 " + (m === term ? "border-ink bg-ink text-paper" : "border-border")}>{m}m</button>
@@ -182,17 +185,28 @@ export default function Finance() {
 
         <div>
           <h2 className="font-display text-xl font-semibold">Insurance quotes</h2>
-          <p className="mt-1 text-xs text-muted">Indicative annual premium on the vehicle price above. Accepting sends a request to our insurance desk, who confirm the final quote.</p>
+          <p className="mt-1 text-xs text-muted">A market range for the vehicle price above, levies included. Choose an insurer and we request a firm quote from them; their underwriting decides the final premium.</p>
+          <div className="mt-3 flex flex-wrap items-end gap-4 rounded-card border border-border bg-card p-5">
+            <Field label="Cover type">
+              <select value={cover} onChange={(e) => setCover(e.target.value as CoverType)} className={selectCls}>
+                <option>Comprehensive</option>
+                <option>Third-party only</option>
+              </select>
+            </Field>
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">Indicative annual premium</p>
+              <p className="mt-1 font-display text-xl font-semibold text-flame">{kes(premiumRange(price, cover).low)} – {kes(premiumRange(price, cover).high)}</p>
+            </div>
+          </div>
           <div className="mt-3 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             {INSURERS.map((i) => {
               const done = requested.has("quote" + i.name);
               return (
                 <div key={i.name} className="rounded-card border border-border bg-card p-5">
-                  <Chip tint={i.tint} text={i.text}>{i.premium}</Chip>
+                  <Chip tint={i.tint} text={i.text}>Insurer</Chip>
                   <p className="mt-3 font-display text-lg font-semibold">{i.name}</p>
-                  <p className="mt-2 text-xs text-muted">{i.perks}</p>
-                  <p className="mt-3 font-mono text-sm text-flame">{kes(Math.round((price * parseFloat(i.premium)) / 100))}/yr</p>
-                  <Button variant="outline" size="sm" className="mt-4 w-full" disabled={done} onClick={() => request("quote", i.name)}>{done ? "Request sent" : "Accept quote"}</Button>
+                  <p className="mt-2 text-xs text-muted">Rate set by the insurer after underwriting.</p>
+                  <Button variant="outline" size="sm" className="mt-4 w-full" disabled={done} onClick={() => request("quote", i.name)}>{done ? "Request sent" : "Request a quote"}</Button>
                 </div>
               );
             })}
