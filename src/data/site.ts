@@ -9,9 +9,9 @@ export const BRAND = {
   email: "sales@tescoauto.co.ke",
   address: "Westlands Office Park, Waiyaki Way, Westlands, Nairobi",
   offices: "Westlands (head office) · Mombasa · Kiambu Road · Kisumu",
-  odpc: "ODPC registration DPA/RG/0091/2024",
-  pin: "P051••••••K",
-  reg: "Tesco Auto Dealers Limited, C.128••••",
+  odpc: "pending",
+  pin: "available on request",
+  reg: "Tesco Auto Dealers Limited",
   hours: "Mon–Fri 8:00–18:00 · Sat 9:00–16:00 · Sun by appointment",
 };
 
@@ -64,40 +64,6 @@ export const FOOTER_NAV = [
       { label: "FAQ", to: "/faq" },
       { label: "My garage", to: "/account" },
     ],
-  },
-];
-
-export const TRUST = [
-  { label: "NTSA-licensed dealer", note: "Licence TA/0442/2019" },
-  { label: "KRA-compliant clearing", note: "Agent code CA-8813" },
-  { label: "AA Kenya inspected", note: "Every unit, before listing" },
-  { label: "M-Pesa & bank escrow", note: "Paybill 400 200" },
-];
-
-export const TESTIMONIALS = [
-  {
-    quote:
-      "I had been quoted 14 days for clearing at Mombasa and it took nine. They sent me the KRA assessment before I paid a shilling, so there were no surprise fees at the end.",
-    name: "Wanjiru Kamau",
-    role: "Bought a Prado TX-L, imported from Yokohama",
-    photo: PHOTO.whiteSuv,
-    accent: "sky" as const,
-  },
-  {
-    quote:
-      "The trade-in number they gave online was the number I got in the showroom. That never happens.",
-    name: "Dennis Otieno",
-    role: "Traded a 2014 Axio for a RAV4 Hybrid",
-    photo: PHOTO.suvRoad,
-    accent: "clay" as const,
-  },
-  {
-    quote:
-      "Delivered to Kisumu on a covered truck with 41 km on the odometer. My wife cried. I nearly did.",
-    name: "Achieng' Nyawira",
-    role: "Nissan X-Trail, delivered upcountry",
-    photo: PHOTO.greyCar,
-    accent: "acacia" as const,
   },
 ];
 
@@ -219,8 +185,8 @@ export const FAQS = [
   {
     group: "Financing",
     items: [
-      { q: "How much deposit do I need?", a: "Between 10% and 20% of the vehicle price depending on the lender. Co-op Bank goes to 10% for salaried applicants with a three-month payslip history; NCBA and Stanbic sit at 20% for imports still on the water." },
-      { q: "Can I get financing on an imported car before it arrives?", a: "Yes. Lenders will issue an offer letter against the Bill of Lading and our proforma invoice. Disbursement happens on clearing, so your first instalment starts after the car is in your hands." },
+      { q: "How much deposit do I need?", a: "Each lender sets its own deposit, as a percentage of the vehicle price. The financing calculator gives you an estimate, and the lender confirms the exact figure in its offer." },
+      { q: "Can I get financing on an imported car before it arrives?", a: "Often, depending on the lender. Some lenders will issue an offer letter against the Bill of Lading and our proforma invoice, with disbursement on clearing. Our finance desk confirms what each lender will do for your case." },
       { q: "Do you finance private-purchase or only your stock?", a: "Our lending partners fund vehicles bought through us. For a private purchase we can still run the AA inspection and valuation so your own bank has what it needs." },
     ],
   },
@@ -228,8 +194,8 @@ export const FAQS = [
     group: "Shipping & import",
     items: [
       { q: "How long does a car from Japan take to reach me?", a: "28–34 days on the water to Mombasa, then 5–9 days clearing, then 1–2 days on the truck to Nairobi. We show every stage live on your dashboard." },
-      { q: "Who pays KRA duty and KPA charges?", a: "You do, but we assess and publish the full figure before you commit. The breakdown on our Shipping page is the same template KRA uses, so the number you see is the number you pay." },
-      { q: "What is the eight-year rule?", a: "Kenya only permits import of vehicles under eight years old from the year of first registration. A car first registered in 2018 is importable through 31 December 2026." },
+      { q: "Who pays KRA duty and KPA charges?", a: "You do. We show an estimate of the full figure before you commit, and the final amount is the KRA assessment issued for your vehicle, which we share with you before you pay. The breakdown on our Shipping page is illustrative." },
+      { q: "What is the eight-year rule?", a: "Kenya limits the import of used vehicles by age. KEBS has announced that from 1 January 2027 only right-hand-drive vehicles first registered on or after 1 January 2020 may enter the country, and 2019-registered vehicles must arrive by 31 December 2026. Rules change, so ask us to confirm the current position for the exact car you want." },
     ],
   },
   {
@@ -237,7 +203,7 @@ export const FAQS = [
     items: [
       { q: "What warranty comes with a used import?", a: "Six months or 10,000 km on engine and gearbox, in writing. Hybrid battery packs carry twelve months. Wear items — pads, tyres, wipers, bulbs — are excluded." },
       { q: "Do I have to service with you to keep the warranty?", a: "The first two services, yes, at our Kiambu Road workshop. After that any NTSA-registered garage is fine as long as you keep the invoices." },
-      { q: "Is roadside assistance included?", a: "Twelve months of AA Kenya cover comes with every vehicle over KES 2M: towing to 200 km, battery jump, fuel delivery and lockout." },
+      { q: "Is roadside assistance included?", a: "Some vehicles come with a roadside assistance package. If yours does, it is named on your invoice together with what it covers. Ask our team about the cover on the car you are considering." },
     ],
   },
   {
@@ -245,24 +211,9 @@ export const FAQS = [
     items: [
       { q: "Can I reserve a car online?", a: "A KES 50,000 refundable deposit via M-Pesa or bank escrow holds any unit for seven days. It comes off the purchase price or comes back to you." },
       { q: "How is my trade-in valued?", a: "Model, year, mileage and condition give an instant online range. A 40-minute physical inspection converts that range into a firm written offer valid for 14 days." },
-      { q: "Do you deliver outside Nairobi?", a: "Nationwide on covered transport. Kisumu, Eldoret and Mombasa are KES 18,000–32,000 depending on the unit; the Shipping page has a calculator." },
+      { q: "Do you deliver outside Nairobi?", a: "Nationwide on covered transport. The price depends on the county and on whether the car goes by covered truck, is driven, or goes on a trailer; the Shipping page has a calculator." },
     ],
   },
-];
-
-export const TEAM = [
-  { name: "Grace Wambui", role: "Managing Director", note: "18 years in vehicle import, ex-Toyota Kenya", photo: PHOTO.showroom },
-  { name: "Ken Mutiso", role: "Head of Clearing", note: "Licensed KRA clearing agent, CA-8813", photo: PHOTO.keys },
-  { name: "Brian Ochieng", role: "Workshop Foreman", note: "Master technician, hybrid-certified", photo: PHOTO.engine },
-  { name: "Salma Yusuf", role: "Finance & Insurance Lead", note: "Places 40+ facilities a month", photo: PHOTO.interior },
-];
-
-export const MILESTONES = [
-  { year: "2009", text: "Started as a two-bay garage in Industrial Area with one tow truck." },
-  { year: "2014", text: "First direct import from Yokohama. Twelve units, all sold before landing." },
-  { year: "2019", text: "NTSA dealer licence and our own KRA clearing desk at Mombasa." },
-  { year: "2023", text: "Hybrid and EV workshop opens; first Leaf battery rebuild in Kenya." },
-  { year: "2026", text: "1,480 vehicles delivered, 62 staff, three showrooms." },
 ];
 
 export const SHOWROOMS = [
