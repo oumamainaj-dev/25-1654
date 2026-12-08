@@ -1,15 +1,16 @@
-import { useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   Search, ArrowRight, ArrowLeft, CalendarCheck, Landmark, Truck,
-  ChevronRight, Ship, Sparkles,
+  ChevronRight, Sparkles, Calculator, ShieldCheck,
 } from "lucide-react";
 import SiteLayout from "../components/SiteLayout";
 import VehicleCard from "../components/VehicleCard";
 import RouteMap from "../components/RouteMap";
 import { Button, Chip, Eyebrow, Photo, Section, SectionHead, Field, selectCls } from "../components/ui";
-import { PHOTO, KLASS_META, LIFESTYLE_META, kesShort, type Klass, type Lifestyle } from "../data/vehicles";
-import { CORRIDORS } from "../data/site";
+import { PHOTO, KLASS_META, LIFESTYLE_META, kes, kesShort, realPhoto, type Klass, type Lifestyle, type Vehicle } from "../data/vehicles";
+import { isDealActive, effectivePrice, dealPercent, dealDaysLeft } from "../lib/deals";
+import { CORRIDORS, SHOWROOMS } from "../data/site";
 import { useVehicles } from "../hooks/useVehicles";
 import { useShipments } from "../hooks/useDashboardData";
 
@@ -104,45 +105,161 @@ function QuickSearch() {
   );
 }
 
+const SLIDE_MS = 6500;
+
+function Ticket({ v }: { v: Vehicle }) {
+  const deal = isDealActive(v);
+  const cut = "calc(100% - 92px)";
+  const mask = `radial-gradient(circle 11px at 0 ${cut}, transparent 98%, #000) , radial-gradient(circle 11px at 100% ${cut}, transparent 98%, #000)`;
+  return (
+    <Link
+      to={"/vehicles/" + v.slug}
+      aria-label={`View ${v.year} ${v.make} ${v.model}`}
+      className="group block w-full max-w-[340px] rotate-[2deg] bg-paper text-ink shadow-lift transition-transform hover:rotate-0"
+      style={{ WebkitMaskImage: mask, maskImage: mask, WebkitMaskComposite: "source-in", maskComposite: "intersect", borderRadius: 14 }}
+    >
+      <div className="relative">
+        <Photo id={realPhoto(v.photo)} w={680} h={460} alt={`${v.make} ${v.model}`} className="aspect-[4/3]" />
+        {deal ? (
+          <span className="absolute top-3 left-3 rounded-md bg-flame px-2 py-1 font-mono text-[10px] font-semibold tracking-tight text-paper">
+            HOT DEAL · −{dealPercent(v)}%
+          </span>
+        ) : null}
+      </div>
+      <div className="px-5 pt-4 pb-5">
+        <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">Stock {v.id} · {v.year}</p>
+        <p className="mt-1 font-display text-xl leading-tight font-semibold tracking-tight">{v.make} {v.model}</p>
+        <p className="mt-2 flex items-baseline gap-2 font-mono text-lg tracking-tight text-flame">
+          {kes(effectivePrice(v))}
+          {deal ? <span className="text-[12px] text-faint line-through">{kes(v.price)}</span> : null}
+        </p>
+      </div>
+      <div className="flex h-[92px] items-center justify-between border-t border-dashed border-border px-5">
+        <div className="font-mono text-[11px] leading-relaxed tracking-tight text-muted">
+          <p>{v.origin} · {(v.mileage / 1000).toFixed(0)}k km</p>
+          <p>{v.fuel} · {v.gearbox}</p>
+        </div>
+        <span className="inline-flex items-center gap-1 font-mono text-[11px] tracking-tight text-ink group-hover:text-flame">
+          View <ArrowRight strokeWidth={2} className="h-3.5 w-3.5" />
+        </span>
+      </div>
+    </Link>
+  );
+}
+
 function Hero() {
   const { vehicles: stock } = useVehicles();
+  const deals = useMemo(
+    () => stock.filter((v) => isDealActive(v)).sort((a, b) => dealPercent(b) - dealPercent(a)),
+    [stock],
+  );
+  const slides = useMemo(() => {
+    const list: { key: string; photo: string; chip: string; lines: [string, string]; copy: string; to: string; cta: string; to2: string; cta2: string }[] = [
+      {
+        key: "duty",
+        photo: PHOTO.showroom,
+        chip: stock.length ? `${stock.length} vehicle${stock.length === 1 ? "" : "s"} in stock` : "Imports from Japan, Dubai & South Africa",
+        lines: ["Every shilling of duty,", "printed before you pay it."],
+        copy: "We import from Yokohama, Jebel Ali and Durban and clear at Mombasa ourselves. Work out the exact KRA duty on any car before you commit.",
+        to: "/vehicles", cta: "Browse all stock",
+        to2: "/shipping#duty-calculator", cta2: "Duty calculator",
+      },
+    ];
+    if (deals.length) {
+      list.push({
+        key: "deals",
+        photo: PHOTO.blackCar,
+        chip: `${deals.length} hot deal${deals.length === 1 ? "" : "s"} live`,
+        lines: ["Prices we have already", "taken down for you."],
+        copy: `Right now ${deals.length} car${deals.length === 1 ? " is" : "s are"} priced below list, up to ${dealPercent(deals[0])}% off. Deals end on the date shown, so look early.`,
+        to: "/vehicles?deals=1", cta: "See hot deals",
+        to2: "/financing", cta2: "Check financing",
+      });
+    }
+    list.push({
+      key: "ship",
+      photo: PHOTO.suvRoad,
+      chip: "Nairobi · Mombasa · Kisumu",
+      lines: ["Watch your car", "cross the ocean."],
+      copy: "Every imported unit gets a shipment ID. Enter it to follow the vessel and see which stage your car has reached.",
+      to: "/shipping", cta: "Track a shipment",
+      to2: "/vehicles", cta2: "Browse stock",
+    });
+    return list;
+  }, [stock.length, deals]);
+
+  const [i, setI] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const n = slides.length;
+  const cur = i % n;
+  useEffect(() => {
+    if (paused || n < 2) return;
+    if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const t = window.setTimeout(() => setI((x) => (x + 1) % n), SLIDE_MS);
+    return () => window.clearTimeout(t);
+  }, [i, paused, n]);
+
+  const lead = deals[0] ?? stock[0];
+  const s = slides[cur];
+
   return (
-    <div className="relative bg-ink">
-      <Photo
-        id={PHOTO.showroom}
-        w={1800}
-        h={1000}
-        alt="Premium cars lined up outside the Tesco Auto showroom"
-        className="absolute inset-0 h-full w-full"
-        imgClass="opacity-55"
-      />
-      <div className="relative px-6 pt-20 pb-40 md:px-10 md:pt-28 md:pb-44">
-        <div className="mx-auto max-w-[1220px]">
-          <div className="flex flex-wrap items-center gap-2">
-            <Chip tint="bg-flame" text="text-white">
-              <Sparkles strokeWidth={2} className="h-3 w-3" /> 1,480 cars delivered since 2009
-            </Chip>
-            <Chip tint="bg-ink/80" text="text-paper-deep">
-              Nairobi · Mombasa · Kisumu
-            </Chip>
+    <div className="relative bg-ink" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
+      {slides.map((sl, idx) => (
+        <Photo
+          key={sl.key}
+          id={sl.photo}
+          w={1800}
+          h={1000}
+          alt=""
+          className={"absolute inset-0 h-full w-full transition-opacity duration-700 " + (idx === cur ? "opacity-100" : "opacity-0")}
+          imgClass="opacity-55"
+        />
+      ))}
+      <div className="relative px-6 pt-16 pb-40 md:px-10 md:pt-24 md:pb-44">
+        <div className="mx-auto grid max-w-[1220px] items-center gap-10 lg:grid-cols-[1.35fr_1fr]">
+          <div aria-live="polite">
+            <div className="flex flex-wrap items-center gap-2">
+              <Chip tint="bg-flame" text="text-white">
+                <Sparkles strokeWidth={2} className="h-3 w-3" /> {s.chip}
+              </Chip>
+              {s.key !== "ship" ? (
+                <Chip tint="bg-ink/80" text="text-paper-deep">Nairobi · Mombasa · Kisumu</Chip>
+              ) : null}
+            </div>
+            <h1 className="mt-7 max-w-4xl font-display text-[2.6rem] leading-[0.98] font-semibold tracking-tight text-white md:text-[4.2rem]">
+              {s.lines[0]}
+              <br />
+              <span className="text-gold-bright">{s.lines[1]}</span>
+            </h1>
+            <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-paper-deep">{s.copy}</p>
+            <div className="mt-9 flex flex-wrap items-center gap-3">
+              <Button to={s.to} size="lg">
+                {s.cta} <ArrowRight strokeWidth={2} className="h-4 w-4" />
+              </Button>
+              <Button to={s.to2} size="lg" variant="soft" className="bg-transparent text-white hover:bg-white/10">
+                {s.cta2}
+              </Button>
+            </div>
+            {n > 1 ? (
+              <div className="mt-9 flex items-center gap-2">
+                {slides.map((sl, idx) => (
+                  <button
+                    key={sl.key}
+                    type="button"
+                    aria-label={`Show slide ${idx + 1} of ${n}`}
+                    aria-current={idx === cur}
+                    onClick={() => setI(idx)}
+                    className={"h-1.5 rounded-pill transition-all " + (idx === cur ? "w-10 bg-flame" : "w-5 bg-white/40 hover:bg-white/70")}
+                  />
+                ))}
+              </div>
+            ) : null}
           </div>
-          <h1 className="mt-7 max-w-4xl font-display text-[2.9rem] leading-[0.98] font-semibold tracking-tight text-white md:text-[4.6rem]">
-            Every shilling of duty,
-            <br />
-            <span className="text-gold-bright">printed before you pay it.</span>
-          </h1>
-          <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-paper-deep">
-            {stock.length ? `${stock.length} vehicle${stock.length === 1 ? "" : "s"}` : "Vehicles"} on the floor and on the water. We import from Yokohama, Jebel Ali and Durban,
-            clear at Mombasa ourselves, and hand you KD plates in Nairobi.
-          </p>
-          <div className="mt-9 flex flex-wrap items-center gap-3">
-            <Button to="/vehicles" size="lg">
-              Browse all stock <ArrowRight strokeWidth={2} className="h-4 w-4" />
-            </Button>
-            <Button to="/shipping" size="lg" variant="soft" className="bg-transparent text-white hover:bg-white/10">
-              <Ship strokeWidth={1.75} className="h-4 w-4" /> Track a shipment
-            </Button>
-          </div>
+          {lead ? (
+            <div className="hidden justify-center lg:flex">
+              <Ticket v={lead} />
+            </div>
+          ) : null}
         </div>
       </div>
 
@@ -155,30 +272,126 @@ function Hero() {
   );
 }
 
-function Ticker() {
+/** Only facts that come from the live database or from site settings. */
+function TrustRow() {
+  const { vehicles } = useVehicles();
+  const dealCount = vehicles.filter((v) => isDealActive(v)).length;
   const items = [
-    { k: "9 days", v: "average Mombasa clearing", tint: "text-acacia" },
-    { k: "KES 0", v: "hidden fees, ever", tint: "text-flame" },
-    { k: "120-point", v: "AA inspection per unit", tint: "text-sky" },
-    { k: "6 months", v: "engine & gearbox warranty", tint: "text-plum" },
-    { k: "47 counties", v: "covered delivery", tint: "text-clay" },
+    { k: String(vehicles.length), v: "vehicles in stock right now", tint: "text-flame" },
+    { k: String(dealCount), v: dealCount === 1 ? "hot deal live" : "hot deals live", tint: "text-acacia" },
+    { k: String(CORRIDORS.length), v: "import routes: Japan, Dubai, South Africa", tint: "text-sky" },
+    { k: "KRA formula", v: "import duty worked out before you commit", tint: "text-plum" },
+    { k: String(SHOWROOMS.length), v: SHOWROOMS.length === 1 ? "showroom" : "showrooms to visit", tint: "text-clay" },
   ];
   return (
     <div className="mt-32 border-y border-border bg-paper-deep">
       <div className="mx-auto flex max-w-[1220px] flex-wrap divide-border">
         {items.map((i, idx) => (
-          <div
-            key={i.k}
-            className={
-              "flex-1 px-6 py-6 md:px-8 " + (idx > 0 ? "border-border sm:border-l" : "")
-            }
-          >
+          <div key={i.v} className={"flex-1 px-6 py-6 md:px-8 " + (idx > 0 ? "border-border sm:border-l" : "")}>
             <p className={"font-display text-xl font-semibold tracking-tight " + i.tint}>{i.k}</p>
             <p className="mt-1 font-mono text-[11px] leading-snug tracking-tight text-muted">{i.v}</p>
           </div>
         ))}
       </div>
     </div>
+  );
+}
+
+function HotDeals() {
+  const rail = useRef<HTMLDivElement>(null);
+  const { vehicles } = useVehicles();
+  const deals = useMemo(
+    () => vehicles.filter((v) => isDealActive(v)).sort((a, b) => dealPercent(b) - dealPercent(a)).slice(0, 8),
+    [vehicles],
+  );
+  if (!deals.length) return null;
+  const soonest = deals
+    .map((v) => dealDaysLeft(v))
+    .filter((d): d is number => d !== null)
+    .sort((a, b) => a - b)[0];
+  const scroll = (dir: number) => rail.current?.scrollBy({ left: dir * 364, behavior: "smooth" });
+  return (
+    <Section className="pt-20">
+      <SectionHead
+        eyebrow="Hot deals"
+        title="Marked down by us, for a limited time"
+        lead={
+          soonest !== undefined
+            ? `Each price is already reduced from list. The next deal ends in ${soonest} ${soonest === 1 ? "day" : "days"}.`
+            : "Each price is already reduced from list. Staff update these deals as stock moves."
+        }
+        action={
+          <div className="flex items-center gap-2">
+            <Button to="/vehicles?deals=1" variant="outline" size="sm">
+              All deals <ChevronRight strokeWidth={2} className="h-4 w-4" />
+            </Button>
+            <button type="button" aria-label="Previous" onClick={() => scroll(-1)} className="flex h-10 w-10 items-center justify-center rounded-pill border border-border text-ink hover:bg-paper-deep">
+              <ArrowLeft strokeWidth={1.75} className="h-4 w-4" />
+            </button>
+            <button type="button" aria-label="Next" onClick={() => scroll(1)} className="flex h-10 w-10 items-center justify-center rounded-pill border border-border text-ink hover:bg-paper-deep">
+              <ArrowRight strokeWidth={1.75} className="h-4 w-4" />
+            </button>
+          </div>
+        }
+      />
+      <div ref={rail} className="figr-noscroll mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto pb-2 [scrollbar-width:none]">
+        {deals.map((v) => (
+          <VehicleCard key={v.id} v={v} wide />
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+function HowItWorks() {
+  const steps = [
+    { n: "01", t: "Pick a car", d: "Filter by class, use or budget. Every listing shows the price, duty included." },
+    { n: "02", t: "Reserve it", d: "Place a reservation online and a team member contacts you to confirm." },
+    { n: "03", t: "We ship and clear", d: "Imports are shipped to Mombasa and cleared by us. Follow progress with your shipment ID." },
+    { n: "04", t: "Collect or deliver", d: "Pick up at a showroom or arrange delivery once registration is complete." },
+  ];
+  return (
+    <Section className="pt-20">
+      <SectionHead eyebrow="How buying works" title="Four steps from listing to keys" />
+      <ol className="mt-10 grid gap-5 md:grid-cols-4">
+        {steps.map((s) => (
+          <li key={s.n} className="rounded-card border border-border bg-card p-6">
+            <span className="font-mono text-[11px] tracking-tight text-flame">{s.n}</span>
+            <h3 className="mt-4 font-display text-lg leading-tight font-semibold tracking-tight text-ink">{s.t}</h3>
+            <p className="mt-2 text-[13px] leading-relaxed text-muted">{s.d}</p>
+          </li>
+        ))}
+      </ol>
+    </Section>
+  );
+}
+
+function KnowTheNumber() {
+  const tools = [
+    { Icon: Calculator, t: "Import duty", d: "Duty, excise, VAT and levies on a car's customs value.", to: "/shipping#duty-calculator", c: "text-flame" },
+    { Icon: Landmark, t: "Monthly payment", d: "Deposit, term and rate worked into a monthly figure.", to: "/financing", c: "text-sky" },
+    { Icon: ShieldCheck, t: "Insurance estimate", d: "A premium range for comprehensive or third-party cover.", to: "/financing", c: "text-acacia" },
+  ];
+  return (
+    <Section className="pt-20">
+      <SectionHead
+        eyebrow="Know the number first"
+        title="Work out the real cost before you commit"
+        lead="These are estimates built on published rates. A written quote confirms the final figure."
+      />
+      <div className="mt-10 grid gap-5 md:grid-cols-3">
+        {tools.map(({ Icon, t, d, to, c }) => (
+          <Link key={t} to={to} className="group rounded-card border border-border bg-card p-6 hover:border-ink">
+            <Icon strokeWidth={1.5} className={"h-7 w-7 " + c} />
+            <h3 className="mt-6 font-display text-xl leading-tight font-semibold tracking-tight text-ink">{t}</h3>
+            <p className="mt-2 text-[13px] leading-relaxed text-muted">{d}</p>
+            <span className={"mt-5 inline-flex items-center gap-1.5 font-mono text-[11px] tracking-tight " + c}>
+              Open <ArrowRight strokeWidth={2} className="h-3.5 w-3.5" />
+            </span>
+          </Link>
+        ))}
+      </div>
+    </Section>
   );
 }
 
@@ -292,9 +505,9 @@ function Featured() {
   return (
     <Section className="pt-20">
       <SectionHead
-        eyebrow="Featured this week"
-        title="Eight units we'd buy ourselves"
-        lead="Rotated every Monday by the workshop team, not by margin."
+        eyebrow="New arrivals"
+        title="Latest on the floor"
+        lead="The newest listings, updated live as stock changes."
         action={
           <div className="flex gap-2">
             <button
@@ -332,17 +545,17 @@ function ActionBand() {
   const acts = [
     {
       Icon: CalendarCheck, label: "Book a test drive", to: "/contact",
-      copy: "45 minutes with the keys, on your own route. Westlands, Kiambu Road, or we bring it to you.",
+      copy: "Pick a car, choose a time, and we will confirm the details with you.",
       bg: "bg-flame", text: "text-white", sub: "text-flame-soft", span: "lg:col-span-3",
     },
     {
       Icon: Landmark, label: "Apply for financing", to: "/financing",
-      copy: "Four lenders, one form. Indicative answer in 24 hours.",
+      copy: "One application, reviewed against the lending options we work with.",
       bg: "bg-sky", text: "text-white", sub: "text-sky-soft", span: "lg:col-span-2",
     },
     {
       Icon: Truck, label: "Arrange delivery", to: "/shipping",
-      copy: "Covered transport to all 47 counties.",
+      copy: "Ask us to arrange transport to your town once your car is ready.",
       bg: "bg-acacia", text: "text-white", sub: "text-acacia-soft", span: "lg:col-span-2",
     },
   ];
@@ -389,8 +602,8 @@ function Corridor() {
             Watch your car cross the ocean
           </h2>
           <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-muted">
-            Every imported unit gets a live vessel track, a KRA assessment sheet, and an arrival date we
-            commit to in writing. No "it's at the port" phone calls.
+            Every imported unit gets a shipment ID that shows the vessel and the stage your car has
+            reached, so you are not chasing us for updates.
           </p>
           <div className="mt-8 space-y-3">
             {CORRIDORS.map((c) => (
@@ -427,12 +640,15 @@ export default function Home() {
   return (
     <SiteLayout>
       <Hero />
-      <Ticker />
+      <TrustRow />
+      <HotDeals />
       <Classes />
       <Lifestyles />
       <Featured />
+      <HowItWorks />
+      <KnowTheNumber />
       <ActionBand />
       <Corridor />
     </SiteLayout>
   );
-}
+} 

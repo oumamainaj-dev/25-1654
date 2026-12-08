@@ -12,7 +12,7 @@ const EMPTY_FORM: Partial<Vehicle> = {
   make: "", model: "", year: new Date().getFullYear(), price: 0, mileage: 0,
   fuel: "Petrol", gearbox: "Automatic", klass: "Mid-Range", origin: "Japan",
   status: "Available", blurb: "", photo: "", gallery: [],
-  chassis: "", modelCode: "", engine: "", drive: "2WD", body: "", colour: "", seats: 5, consumption: "", safety: 0,
+  chassis: "", modelCode: "", dealPrice: 0, dealEndsAt: "", engine: "", drive: "2WD", body: "", colour: "", seats: 5, consumption: "", safety: 0,
 };
 
 export default function Vehicles() {
@@ -91,6 +91,12 @@ export default function Vehicles() {
     vehicle.year = num(vehicle.year);
     vehicle.price = num(vehicle.price);
     vehicle.mileage = num(vehicle.mileage);
+    vehicle.dealPrice = num(vehicle.dealPrice);
+    vehicle.dealEndsAt = vehicle.dealPrice > 0 ? String(vehicle.dealEndsAt ?? "") : "";
+    if (vehicle.dealPrice > 0 && vehicle.dealPrice >= vehicle.price) {
+      window.alert("The deal price must be lower than the normal price.");
+      return;
+    }
     vehicle.seats = num(vehicle.seats) || 5;
     vehicle.safety = Math.min(5, Math.max(0, Math.round(num(vehicle.safety))));
     vehicle.rating = num(vehicle.rating);
@@ -175,6 +181,8 @@ export default function Vehicles() {
             <Field label="Model"><input className={inputCls} {...field("model")} /></Field>
             <Field label="Year"><input type="number" className={inputCls} {...field("year")} /></Field>
             <Field label="Price (KES)"><input type="number" className={inputCls} {...field("price")} /></Field>
+            <Field label="Hot deal price (KES) — 0 = no deal"><input type="number" className={inputCls} {...field("dealPrice")} /></Field>
+            <Field label="Deal ends (last day, optional)"><input type="date" className={inputCls} {...field("dealEndsAt")} /></Field>
             <Field label="Mileage"><input type="number" className={inputCls} {...field("mileage")} /></Field>
             <Field label="Fuel">
               <select className={selectCls} {...field("fuel")}>

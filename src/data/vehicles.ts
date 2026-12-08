@@ -72,6 +72,8 @@ export type Vehicle = {
   blurb: string;
   chassis?: string; // chassis / VIN number of this exact car
   modelCode?: string; // manufacturer chassis/model code, e.g. GRJ150W
+  dealPrice?: number;
+dealEndsAt?: string;
 };
 
 const F = {

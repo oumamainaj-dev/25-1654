@@ -19,6 +19,7 @@ import { createLead, type LeadType } from "../services/leads.service";
 import { createReview } from "../services/reviews.service";
 import { shareLink } from "../lib/clipboard";
 import { waLink } from "../lib/contact";
+import { isDealActive, effectivePrice, dealSaving, dealDaysLeft } from "../lib/deals";
 
 const DELIVERY = [
   { place: "Westlands showroom pickup", fee: 0, days: "Same day" },
@@ -526,7 +527,11 @@ export default function VehicleDetail() {
   const { shipments } = useShipments();
   const { charges } = useImportCharges();
   const [request, setRequest] = useState<RequestMode | null>(null);
-  const v = vehicles.find((x) => x.slug === slug);
+  const baseVehicle = vehicles.find((x) => x.slug === slug);
+  // Everything below (finance, invoices, requests) uses the price the customer actually pays today.
+  const v = baseVehicle ? { ...baseVehicle, price: effectivePrice(baseVehicle) } : undefined;
+  const dealOn = baseVehicle ? isDealActive(baseVehicle) : false;
+  const daysLeft = baseVehicle ? dealDaysLeft(baseVehicle) : null;
 
   // The static bySlug() always fell back to vehicles[0]; live data can
   // genuinely still be loading, or the slug can genuinely not exist, so
@@ -616,6 +621,13 @@ export default function VehicleDetail() {
             <div className="text-left md:text-right">
               <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">Price, duty included</p>
               <p className="font-display text-4xl font-semibold tracking-tight text-flame">{kes(v.price)}</p>
+              {dealOn && baseVehicle ? (
+                <p className="mt-1 font-mono text-[11px] text-muted">
+                  <span className="line-through">{kes(baseVehicle.price)}</span>
+                  <span className="ml-2 font-semibold text-flame">Save {kes(dealSaving(baseVehicle))}</span>
+                  {daysLeft !== null ? <span className="ml-2">· ends in {daysLeft} {daysLeft === 1 ? "day" : "days"}</span> : null}
+                </p>
+              ) : null}
               <p className="mt-1 font-mono text-[11px] text-muted">
                 or from {kes(Math.round((v.price * 0.8 * 0.0125 * Math.pow(1.0113, 48)) / (Math.pow(1.0113, 48) - 1)))}/month
               </p>
@@ -677,7 +689,7 @@ export default function VehicleDetail() {
                   <div className="mt-5 flex items-start gap-2.5 rounded-md bg-acacia-soft px-4 py-3">
                     <ShieldCheck strokeWidth={1.75} className="mt-0.5 h-4 w-4 shrink-0 text-acacia" />
                     <p className="font-mono text-[11px] leading-relaxed text-acacia">
-                      6-month engine & gearbox warranty, 12 months AA Kenya roadside cover.
+                      Warranty and roadside cover terms are confirmed in writing before you buy.
                     </p>
                   </div>
                 </div>

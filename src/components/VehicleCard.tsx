@@ -4,6 +4,7 @@ import { Gauge, Fuel, Cog, Ship, ArrowUpRight, Heart } from "lucide-react";
 import { kes, realPhoto, type Vehicle } from "../data/vehicles";
 import { Photo, StatusDot, Chip } from "./ui";
 import { useWishlistActions } from "../context/WishlistContext";
+import { isDealActive, effectivePrice, dealPercent } from "../lib/deals";
 
 const KLASS_CHIP: Record<string, { tint: string; text: string }> = {
   "Budget-Friendly": { tint: "bg-gold-soft", text: "text-gold" },
@@ -13,6 +14,7 @@ const KLASS_CHIP: Record<string, { tint: string; text: string }> = {
 
 export default function VehicleCard({ v, wide = false }: { v: Vehicle; wide?: boolean }) {
   const chip = KLASS_CHIP[v.klass];
+  const deal = isDealActive(v);
   const wish = useWishlistActions();
   const saved = wish.has(v.slug);
   const [wishErr, setWishErr] = useState(false);
@@ -29,6 +31,11 @@ export default function VehicleCard({ v, wide = false }: { v: Vehicle; wide?: bo
           <Chip tint={chip.tint} text={chip.text} className="bg-card/95">
             {v.klass}
           </Chip>
+          {deal ? (
+            <span className="rounded-md bg-flame px-2 py-1 font-mono text-[10px] font-semibold tracking-tight text-paper">
+              HOT DEAL · −{dealPercent(v)}%
+            </span>
+          ) : null}
         </div>
         <button
           type="button"
@@ -62,7 +69,10 @@ export default function VehicleCard({ v, wide = false }: { v: Vehicle; wide?: bo
           {v.make} {v.model}
         </h3>
 
-        <p className="mt-2.5 font-mono text-lg tracking-tight text-flame">{kes(v.price)}</p>
+        <p className="mt-2.5 flex flex-wrap items-baseline gap-x-2 font-mono text-lg tracking-tight text-flame">
+          {kes(effectivePrice(v))}
+          {deal ? <span className="text-[12px] text-faint line-through">{kes(v.price)}</span> : null}
+        </p>
 
         <div className="mt-3.5 grid grid-cols-3 gap-2 border-t border-border-soft pt-3.5 font-mono text-[11px] text-muted">
           <span className="inline-flex items-center gap-1.5">
@@ -89,4 +99,4 @@ export default function VehicleCard({ v, wide = false }: { v: Vehicle; wide?: bo
       </div>
     </article>
   );
-}
+} 

@@ -9,6 +9,7 @@ import {
   type Klass, type Lifestyle, type Origin,
 } from "../data/vehicles";
 import { useVehicles } from "../hooks/useVehicles";
+import { isDealActive, effectivePrice } from "../lib/deals";
 
 const KLASSES: Klass[] = ["Budget-Friendly", "Mid-Range", "Premium"];
 const LIFESTYLES: Lifestyle[] = ["Family", "Executive", "Adventure", "Eco-Friendly"];
@@ -94,12 +95,14 @@ export default function Listings() {
     setMaxPrice(Number(params.get("maxPrice")) || 19000000);
     setMinPrice(Number(params.get("minPrice")) || 0);
     setMinYear(Number(params.get("minYear")) || 0);
+    setDealsOnly(params.get("deals") === "1");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paramKey]);
   const [make, setMake] = useState(params.get("make") ?? "");
   const [maxPrice, setMaxPrice] = useState(Number(params.get("maxPrice")) || 19000000);
   const [minPrice, setMinPrice] = useState(Number(params.get("minPrice")) || 0);
   const [minYear, setMinYear] = useState(Number(params.get("minYear")) || 0);
+  const [dealsOnly, setDealsOnly] = useState(params.get("deals") === "1");
   const [sort, setSort] = useState("newest");
   const [dense, setDense] = useState(false);
   const [q, setQ] = useState(params.get("q") ?? "");
@@ -115,26 +118,28 @@ export default function Listings() {
         (!origin.length || origin.includes(v.origin)) &&
         (!fuel.length || fuel.includes(v.fuel)) &&
         (!make || v.make === make) &&
-        v.price <= maxPrice &&
-        v.price >= minPrice &&
+        (!dealsOnly || isDealActive(v)) &&
+        effectivePrice(v) <= maxPrice &&
+        effectivePrice(v) >= minPrice &&
         v.year >= minYear &&
         (!q || (v.make + " " + v.model).toLowerCase().includes(q.toLowerCase())),
     );
     const by: Record<string, (a: typeof out[0], b: typeof out[0]) => number> = {
-      "price-asc": (a, b) => a.price - b.price,
-      "price-desc": (a, b) => b.price - a.price,
+      "price-asc": (a, b) => effectivePrice(a) - effectivePrice(b),
+      "price-desc": (a, b) => effectivePrice(b) - effectivePrice(a),
       mileage: (a, b) => a.mileage - b.mileage,
       year: (a, b) => b.year - a.year,
       newest: () => 0,
     };
     return [...out].sort(by[sort]);
-  }, [vehicles, klass, life, origin, fuel, make, maxPrice, minPrice, minYear, sort, q]);
+  }, [vehicles, klass, life, origin, fuel, make, maxPrice, minPrice, minYear, sort, q, dealsOnly]);
 
   const active = [
     ...klass.map((v) => ({ v, clear: () => toggle(klass, setKlass, v) })),
     ...life.map((v) => ({ v, clear: () => toggle(life, setLife, v) })),
     ...origin.map((v) => ({ v, clear: () => toggle(origin, setOrigin, v) })),
     ...fuel.map((v) => ({ v, clear: () => toggle(fuel, setFuel, v) })),
+    ...(dealsOnly ? [{ v: "Hot deals", clear: () => setDealsOnly(false) }] : []),
     ...(make ? [{ v: make, clear: () => setMake("") }] : []),
     ...(minPrice > 0 ? [{ v: "From " + kesShort(minPrice), clear: () => setMinPrice(0) }] : []),
     ...(minYear > 0 ? [{ v: minYear + " or newer", clear: () => setMinYear(0) }] : []),
@@ -142,7 +147,7 @@ export default function Listings() {
   ];
 
   const clearAll = () => {
-    setKlass([]); setLife([]); setOrigin([]); setFuel([]); setMake(""); setMaxPrice(19000000); setMinPrice(0); setMinYear(0); setQ("");
+    setKlass([]); setLife([]); setOrigin([]); setFuel([]); setMake(""); setMaxPrice(19000000); setMinPrice(0); setMinYear(0); setQ(""); setDealsOnly(false);
   };
 
   const count = (fn: (v: typeof vehicles[0]) => boolean) => vehicles.filter(fn).length;
@@ -293,7 +298,7 @@ export default function Listings() {
                 <span className="text-ink">{results.length}</span> of {vehicles.length} vehicles
                 {results.length ? (
                   <>
-                    {" "}· from <span className="text-ink">{kes(Math.min(...results.map((r) => r.price)))}</span>
+                    {" "}· from <span className="text-ink">{kes(Math.min(...results.map((r) => effectivePrice(r))))}</span>
                   </>
                 ) : null}
               </p>
@@ -401,7 +406,7 @@ export default function Listings() {
                       <StatusDot status={v.status} /> {v.status}
                     </span>
                     <span className="w-32 shrink-0 text-right font-mono text-sm tracking-tight text-flame">
-                      {kes(v.price)}
+                      {kes(effectivePrice(v))}
                     </span>
                   </a>
                 ))}
@@ -433,4 +438,4 @@ export default function Listings() {
       </Section>
     </SiteLayout>
   );
-}
+} 
