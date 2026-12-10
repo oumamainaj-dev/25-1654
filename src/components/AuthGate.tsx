@@ -2,26 +2,26 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Check, Eye, EyeOff } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
-import { img } from "../data/vehicles";
+import { img, PHOTO } from "../data/vehicles";
 
 type View = "signin" | "signup" | "forgot";
 
 const SLIDES = [
   {
-    photo: img("photo-1766792852426-350350437f9e", 1400, 1600),
-    alt: "A shipping port with cranes and container ships",
+    photo: img(PHOTO.suvDesert, 1400, 1600),
+    alt: "A jeep driving on a desert road near a cliff",
     title: "Follow your import, step by step.",
     copy: "Every imported car gets a shipment ID. See the vessel and the stage it has reached.",
   },
   {
-    photo: img("photo-1522605033133-c806e4c59806", 1400, 1600),
-    alt: "Nairobi buildings at golden hour",
+    photo: img(PHOTO.suvSunset, 1400, 1600),
+    alt: "A white SUV on a grass field at sunset",
     title: "Your garage, on any device.",
     copy: "Save cars you like and come back to them whenever you are ready.",
   },
   {
-    photo: img("photo-1489493887464-892be6d1daae", 1400, 1600),
-    alt: "A vehicle on a dusty road in Kenya at sunset",
+    photo: img(PHOTO.jeepRocky, 1400, 1600),
+    alt: "A white and black jeep on a rocky coast",
     title: "Requests and records in one place.",
     copy: "Reservations, test drives, trade-ins and finance requests, all under one login.",
   },
@@ -103,8 +103,8 @@ export default function AuthGate({ mode }: { mode: "admin" | "account" }) {
           : "Sign in to your garage, reservations and requests.";
 
   return (
-    <div className="flex min-h-screen bg-bone font-sans text-ink">
-      <div className="flex w-full flex-col px-6 py-8 sm:px-12 lg:w-1/2 lg:px-16">
+    <div className="flex min-h-screen flex-col bg-bone font-sans text-ink lg:flex-row">
+      <div className="flex w-full flex-1 flex-col px-6 py-8 sm:px-12 lg:w-1/2 lg:flex-none lg:px-16">
         <div className="flex items-center justify-between">
           <Link to="/" className="flex items-baseline gap-3">
             <span className="font-display text-[24px] font-semibold tracking-tight">
@@ -233,7 +233,7 @@ export default function AuthGate({ mode }: { mode: "admin" | "account" }) {
         </p>
       </div>
 
-      <div className="relative hidden w-1/2 overflow-hidden bg-ink lg:block">
+      <div className="relative order-first h-36 w-full shrink-0 overflow-hidden bg-ink sm:h-44 lg:order-none lg:h-auto lg:w-1/2">
         {SLIDES.map((sl, i) => (
           <img
             key={sl.title}
@@ -243,10 +243,10 @@ export default function AuthGate({ mode }: { mode: "admin" | "account" }) {
           />
         ))}
         <div className="absolute inset-0 bg-linear-to-t from-ink via-ink/30 to-ink/10" />
-        <div className="absolute inset-x-12 bottom-12">
-          <h2 key={s.title} className="max-w-[460px] animate-fade-in font-display text-[2.3rem] leading-[1.05] font-semibold tracking-tight text-bone">{s.title}</h2>
-          <p key={s.copy} className="mt-3 max-w-[420px] animate-fade-in text-[15px] leading-relaxed text-dim">{s.copy}</p>
-          <div className="mt-6 flex gap-2">
+        <div className="absolute inset-x-5 bottom-4 lg:inset-x-12 lg:bottom-12">
+          <h2 key={s.title} className="max-w-[460px] animate-fade-in font-display text-[1.35rem] leading-[1.1] font-semibold tracking-tight text-bone lg:text-[2.3rem] lg:leading-[1.05]">{s.title}</h2>
+          <p key={s.copy} className="mt-3 hidden max-w-[420px] lg:block animate-fade-in text-[15px] leading-relaxed text-dim">{s.copy}</p>
+          <div className="mt-3 flex gap-2 lg:mt-6">
             {SLIDES.map((sl, i) => (
               <button
                 key={sl.title}
