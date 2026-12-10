@@ -5,6 +5,7 @@ import Brands from "./screens/Brands";
 import BrandCatalog from "./screens/BrandCatalog";
 import ModelDetail from "./screens/ModelDetail";
 import VehicleDetail from "./screens/VehicleDetail";
+import Compare from "./screens/Compare";
 import Services from "./screens/Services";
 import Financing from "./screens/Financing";
 import Shipping from "./screens/Shipping";
@@ -17,6 +18,7 @@ import Terms from "./screens/Terms";
 import Privacy from "./screens/Privacy";
 import AdminOverview from "./screens/admin/Overview";
 import AdminVehicles from "./screens/admin/Vehicles";
+import AdminPromotions from "./screens/admin/Promotions";
 import AdminCatalogue from "./screens/admin/Catalogue";
 import AdminLeads from "./screens/admin/Leads";
 import AdminShipping from "./screens/admin/Shipping";
@@ -44,6 +46,7 @@ export default function AppRoutes() {
       <Route path="/brands/:slug" element={<BrandCatalog />} />
       <Route path="/brands/:slug/:model" element={<ModelDetail />} />
       <Route path="/vehicles/:slug" element={<VehicleDetail />} />
+      <Route path="/compare" element={<Compare />} />
       <Route path="/services" element={<Services />} />
       <Route path="/financing" element={<Financing />} />
       <Route path="/shipping" element={<Shipping />} />
@@ -57,6 +60,7 @@ export default function AppRoutes() {
 
       <Route path="/admin" element={<ProtectedRoute mode="admin"><AdminOverview /></ProtectedRoute>} />
       <Route path="/admin/vehicles" element={<ProtectedRoute mode="admin"><AdminVehicles /></ProtectedRoute>} />
+      <Route path="/admin/promotions" element={<ProtectedRoute mode="admin"><AdminPromotions /></ProtectedRoute>} />
       <Route path="/admin/catalogue" element={<ProtectedRoute mode="admin"><AdminCatalogue /></ProtectedRoute>} />
       <Route path="/admin/leads" element={<ProtectedRoute mode="admin"><AdminLeads /></ProtectedRoute>} />
       <Route path="/admin/shipping" element={<ProtectedRoute mode="admin"><AdminShipping /></ProtectedRoute>} />

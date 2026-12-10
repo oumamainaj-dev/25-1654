@@ -3,8 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   Bell, Search, LayoutDashboard, Car, Users, Ship, Receipt, Settings, Newspaper,
   Coins, ClipboardList, Images, Heart, Wrench, Landmark, UserRound, MessageCircle, LogOut, X, ChevronDown,
-  Ship as ShipIcon, FileText, KeyRound, CalendarClock, UserPlus, Info,
-} from "lucide-react";
+  Ship as ShipIcon, FileText, KeyRound, CalendarClock, UserPlus, Info, Megaphone } from "lucide-react";
 import { BRAND, whatsappUrl } from "../data/site";
 import { CarMark, Chip } from "./ui";
 import { useAdminNotifications, useMyNotifications, useMyProfile } from "../hooks/useDashboardData";
@@ -15,6 +14,7 @@ import { timeAgo } from "../lib/time";
 export const ADMIN_NAV = [
   { label: "Overview", to: "/admin", Icon: LayoutDashboard },
   { label: "Vehicles", to: "/admin/vehicles", Icon: Car },
+  { label: "Promotions & popups", to: "/admin/promotions", Icon: Megaphone },
   { label: "Catalogue photos", to: "/admin/catalogue", Icon: Images },
   { label: "Leads & bookings", to: "/admin/leads", Icon: ClipboardList },
   { label: "Shipping", to: "/admin/shipping", Icon: Ship },
@@ -266,12 +266,12 @@ export default function DashLayout({
   return (
     <div className="flex min-h-screen bg-paper">
       {/* Sidebar */}
-      <aside className="hidden w-[250px] shrink-0 flex-col border-r border-border bg-card lg:flex">
-        <div className="border-b border-border px-5 py-4">
-          <Link to="/">
-            <CarMark />
+      <aside className="hidden w-[250px] shrink-0 flex-col border-r border-ink-line bg-ink text-bone lg:flex">
+        <div className="border-b border-ink-line px-5 py-4">
+          <Link to="/" className="font-display text-[20px] font-semibold tracking-tight text-bone">
+            Tesco <em className="font-normal text-gold-bright">Auto</em>
           </Link>
-          <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+          <p className="mt-2 text-[11px] tracking-[0.16em] text-dim uppercase">
             {mode === "admin" ? "Dealer panel" : "Customer panel"}
           </p>
         </div>
@@ -286,7 +286,7 @@ export default function DashLayout({
                 to={n.to}
                 className={
                   "mb-0.5 flex items-center gap-2.5 rounded-md px-3 py-2.5 text-[13px] tracking-tight " +
-                  (active ? "bg-ink text-paper" : "text-ink-soft hover:bg-paper-deep")
+                  (active ? "bg-ink-soft text-gold-bright" : "text-dim hover:bg-ink-soft hover:text-bone")
                 }
               >
                 <Icon strokeWidth={1.75} className="h-4 w-4" />
@@ -307,23 +307,23 @@ export default function DashLayout({
           ) : null}
         </nav>
 
-        <div className="border-t border-border p-3">
+        <div className="border-t border-ink-line p-3">
           {mode === "admin" || isStaff ? (
             <Link
               to={mode === "admin" ? "/account" : "/admin"}
-              className="flex items-center gap-2.5 rounded-md px-3 py-2.5 text-[13px] text-muted hover:bg-paper-deep"
+              className="flex items-center gap-2.5 rounded-md px-3 py-2.5 text-[13px] text-dim hover:bg-ink-soft hover:text-bone"
             >
               <Heart strokeWidth={1.75} className="h-4 w-4" />
               {mode === "admin" ? "Customer view" : "Dealer view"}
             </Link>
           ) : null}
-          <Link to="/" className="flex items-center gap-2.5 rounded-md px-3 py-2.5 text-[13px] text-muted hover:bg-paper-deep">
+          <Link to="/" className="flex items-center gap-2.5 rounded-md px-3 py-2.5 text-[13px] text-dim hover:bg-ink-soft hover:text-bone">
             <LogOut strokeWidth={1.75} className="h-4 w-4" /> Back to site
           </Link>
           <button
             type="button"
             onClick={async () => { await logout(); navigate("/"); }}
-            className="flex w-full items-center gap-2.5 rounded-md px-3 py-2.5 text-left text-[13px] text-flame hover:bg-flame-soft"
+            className="flex w-full items-center gap-2.5 rounded-md px-3 py-2.5 text-left text-[13px] text-flame-soft hover:bg-ink-soft"
           >
             <LogOut strokeWidth={1.75} className="h-4 w-4" /> Sign out
           </button>

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { SlidersHorizontal, X, LayoutGrid, Rows3, SearchX } from "lucide-react";
 import SiteLayout, { PageHero } from "../components/SiteLayout";
 import VehicleCard from "../components/VehicleCard";
@@ -10,6 +10,8 @@ import {
 } from "../data/vehicles";
 import { useVehicles } from "../hooks/useVehicles";
 import { isDealActive, effectivePrice } from "../lib/deals";
+import { useWishlistActions } from "../context/WishlistContext";
+import { AlertButton } from "../components/AlertButtons";
 
 const KLASSES: Klass[] = ["Budget-Friendly", "Mid-Range", "Premium"];
 const LIFESTYLES: Lifestyle[] = ["Family", "Executive", "Adventure", "Eco-Friendly"];
@@ -105,6 +107,9 @@ export default function Listings() {
   const [minYear, setMinYear] = useState(Number(params.get("minYear")) || 0);
   const [dealsOnly, setDealsOnly] = useState(params.get("deals") === "1");
   const [body, setBody] = useState(params.get("body") ?? "");
+  const [savedOnly, setSavedOnly] = useState(false);
+  const [sheet, setSheet] = useState(false);
+  const wish = useWishlistActions();
   const [sort, setSort] = useState("newest");
   const [dense, setDense] = useState(false);
   const [q, setQ] = useState(params.get("q") ?? "");
@@ -121,6 +126,7 @@ export default function Listings() {
         (!fuel.length || fuel.includes(v.fuel)) &&
         (!make || v.make === make) &&
         (!dealsOnly || isDealActive(v)) &&
+        (!savedOnly || wish.has(v.slug)) &&
         (!body || v.body.toLowerCase().includes(body.toLowerCase())) &&
         effectivePrice(v) <= maxPrice &&
         effectivePrice(v) >= minPrice &&
@@ -135,7 +141,7 @@ export default function Listings() {
       newest: () => 0,
     };
     return [...out].sort(by[sort]);
-  }, [vehicles, klass, life, origin, fuel, make, maxPrice, minPrice, minYear, sort, q, dealsOnly, body]);
+  }, [vehicles, klass, life, origin, fuel, make, maxPrice, minPrice, minYear, sort, q, dealsOnly, body, savedOnly, wish.slugs]);
 
   const active = [
     ...klass.map((v) => ({ v, clear: () => toggle(klass, setKlass, v) })),
@@ -143,6 +149,7 @@ export default function Listings() {
     ...origin.map((v) => ({ v, clear: () => toggle(origin, setOrigin, v) })),
     ...fuel.map((v) => ({ v, clear: () => toggle(fuel, setFuel, v) })),
     ...(dealsOnly ? [{ v: "Hot deals", clear: () => setDealsOnly(false) }] : []),
+    ...(savedOnly ? [{ v: "Saved cars", clear: () => setSavedOnly(false) }] : []),
     ...(body ? [{ v: body, clear: () => setBody("") }] : []),
     ...(make ? [{ v: make, clear: () => setMake("") }] : []),
     ...(minPrice > 0 ? [{ v: "From " + kesShort(minPrice), clear: () => setMinPrice(0) }] : []),
@@ -151,41 +158,14 @@ export default function Listings() {
   ];
 
   const clearAll = () => {
-    setKlass([]); setLife([]); setOrigin([]); setFuel([]); setMake(""); setMaxPrice(19000000); setMinPrice(0); setMinYear(0); setQ(""); setDealsOnly(false); setBody("");
+    setKlass([]); setLife([]); setOrigin([]); setFuel([]); setMake(""); setMaxPrice(19000000); setMinPrice(0); setMinYear(0); setQ(""); setDealsOnly(false); setBody(""); setSavedOnly(false);
   };
 
   const count = (fn: (v: typeof vehicles[0]) => boolean) => vehicles.filter(fn).length;
 
-  return (
-    <SiteLayout>
-      <PageHero
-        eyebrow="Vehicle catalogue"
-        title={<>{vehicles.length ? `${vehicles.length} ${vehicles.length === 1 ? "car" : "cars"}` : "Our cars"}, every one inspected before it hit this page</>}
-        lead="Filter by budget, by how you'll use it, or by where it came from. Prices include duty already paid unless the unit is marked in transit."
-        chips={[
-          { label: vehicles.length + " units", tint: "bg-card", text: "text-ink" },
-          { label: "Ex-Japan · Dubai · Durban", tint: "bg-sky-soft", text: "text-sky" },
-          { label: "AA inspected", tint: "bg-acacia-soft", text: "text-acacia" },
-        ]}
-        right={
-          <div className="overflow-hidden rounded-card border border-border bg-card">
-            <div className="grid grid-cols-3 gap-px bg-border">
-              {[PHOTO.whiteSuv, PHOTO.mercBlue, PHOTO.tesla, PHOTO.roadMustang, PHOTO.greyCar, PHOTO.porsche].map((p, i) => (
-                <Photo key={i} id={p} w={280} h={220} alt="Catalogue vehicle" className="aspect-[4/3]" />
-              ))}
-            </div>
-            <p className="px-4 py-3 font-mono text-[10px] tracking-tight text-muted">
-              Live floor at Westlands and Kiambu Road
-            </p>
-          </div>
-        }
-      />
-
-      <Section className="pt-10">
-        <div className="grid gap-8 lg:grid-cols-[280px_1fr]">
-          {/* Filter rail */}
-          <aside className="lg:sticky lg:top-32 lg:self-start">
-            <div className="overflow-hidden rounded-card border border-border bg-card">
+  const rail = (
+          <div>
+    <div className="overflow-hidden rounded-card border border-border bg-card">
               <div className="flex items-center justify-between border-b border-border px-5 py-4">
                 <p className="inline-flex items-center gap-2 font-display text-sm font-semibold tracking-tight text-ink">
                   <SlidersHorizontal strokeWidth={1.75} className="h-4 w-4" /> Filters
@@ -206,6 +186,11 @@ export default function Listings() {
                   placeholder="Prado, Harrier, Leaf…"
                   className={inputCls + " h-10"}
                 />
+              </FilterGroup>
+
+              <FilterGroup title="Show">
+                <CheckRow label="Saved cars only" count={wish.slugs.length} on={savedOnly} toggle={() => setSavedOnly(!savedOnly)} />
+                <CheckRow label="Hot deals only" count={count((v) => isDealActive(v))} on={dealsOnly} toggle={() => setDealsOnly(!dealsOnly)} />
               </FilterGroup>
 
               <FilterGroup title="Price band">
@@ -293,6 +278,39 @@ export default function Listings() {
                 </Button>
               </div>
             </div>
+          </div>
+  );
+
+  return (
+    <SiteLayout>
+      <PageHero
+        eyebrow="Vehicle catalogue"
+        title={<>{vehicles.length ? `${vehicles.length} ${vehicles.length === 1 ? "car" : "cars"}` : "Our cars"}, every one inspected before it hit this page</>}
+        lead="Filter by budget, by how you'll use it, or by where it came from. Prices include duty already paid unless the unit is marked in transit."
+        chips={[
+          { label: vehicles.length + " units", tint: "bg-card", text: "text-ink" },
+          { label: "Ex-Japan · Dubai · Durban", tint: "bg-sky-soft", text: "text-sky" },
+          { label: "AA inspected", tint: "bg-acacia-soft", text: "text-acacia" },
+        ]}
+        right={
+          <div className="overflow-hidden rounded-card border border-border bg-card">
+            <div className="grid grid-cols-3 gap-px bg-border">
+              {[PHOTO.whiteSuv, PHOTO.mercBlue, PHOTO.tesla, PHOTO.roadMustang, PHOTO.greyCar, PHOTO.porsche].map((p, i) => (
+                <Photo key={i} id={p} w={280} h={220} alt="Catalogue vehicle" className="aspect-[4/3]" />
+              ))}
+            </div>
+            <p className="px-4 py-3 font-mono text-[10px] tracking-tight text-muted">
+              Live floor at Westlands and Kiambu Road
+            </p>
+          </div>
+        }
+      />
+
+      <Section className="pt-10">
+        <div className="grid gap-8 lg:grid-cols-[280px_1fr]">
+          {/* Filter rail */}
+          <aside className="hidden lg:sticky lg:top-32 lg:block lg:self-start">
+            {rail}
           </aside>
 
           {/* Results */}
@@ -306,7 +324,11 @@ export default function Listings() {
                   </>
                 ) : null}
               </p>
-              <div className="flex items-center gap-2.5">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button type="button" onClick={() => setSheet(true)} className="inline-flex h-10 items-center gap-2 rounded-sm border border-border bg-card px-3 text-sm lg:hidden">
+                  <SlidersHorizontal strokeWidth={1.75} className="h-4 w-4" /> Filters{active.length ? " (" + active.length + ")" : ""}
+                </button>
+                <AlertButton label={[make, q, maxPrice < 19000000 ? "under " + kesShort(maxPrice) : ""].filter(Boolean).join(" ") || "Any car"} suggested={maxPrice < 19000000 ? maxPrice : undefined} button="Price alert" className="inline-flex h-10 items-center gap-1.5 rounded-sm border border-border bg-card px-3 text-sm hover:border-ink" />
                 <select value={sort} onChange={(e) => setSort(e.target.value)} className={selectCls + " h-10 w-48"}>
                   {SORTS.map((s) => (
                     <option key={s.id} value={s.id}>
@@ -389,9 +411,9 @@ export default function Listings() {
             ) : dense ? (
               <div className="mt-6 overflow-hidden rounded-card border border-border bg-card">
                 {results.map((v, i) => (
-                  <a
+                  <Link
                     key={v.id}
-                    href={"/vehicles/" + v.slug}
+                    to={"/vehicles/" + v.slug}
                     className={
                       "flex items-center gap-4 px-4 py-3.5 hover:bg-paper-deep " +
                       (i > 0 ? "border-t border-border-soft" : "")
@@ -412,7 +434,7 @@ export default function Listings() {
                     <span className="w-32 shrink-0 text-right font-mono text-sm tracking-tight text-flame">
                       {kes(effectivePrice(v))}
                     </span>
-                  </a>
+                  </Link>
                 ))}
               </div>
             ) : (
@@ -440,6 +462,21 @@ export default function Listings() {
           </div>
         </div>
       </Section>
+      {sheet ? (
+        <div className="fixed inset-0 z-[80] flex items-end bg-ink/60 lg:hidden" onClick={() => setSheet(false)}>
+          <section role="dialog" aria-modal="true" aria-label="Filters" onClick={(e) => e.stopPropagation()} className="max-h-[90vh] w-full overflow-y-auto rounded-t-md bg-bone">
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-bone px-5 py-3">
+              <p className="font-display text-lg font-semibold">Filters</p>
+              <button type="button" onClick={() => setSheet(false)} aria-label="Close filters" className="rounded-sm p-2 hover:bg-kraft"><X size={20} strokeWidth={1.5} /></button>
+            </div>
+            <div className="p-3">{rail}</div>
+            <div className="sticky bottom-0 flex gap-2 border-t border-border bg-bone p-4">
+              <button type="button" onClick={clearAll} className="flex-1 rounded-sm border border-line-strong px-4 py-3 text-sm">Clear all</button>
+              <button type="button" onClick={() => setSheet(false)} className="flex-1 rounded-sm bg-ink px-4 py-3 text-sm font-medium text-bone">Show {results.length} cars</button>
+            </div>
+          </section>
+        </div>
+      ) : null}
     </SiteLayout>
   );
 }

@@ -7,6 +7,7 @@ import { kes, realPhoto, type Vehicle } from "../../data/vehicles";
 import { useVehicles } from "../../hooks/useVehicles";
 import { createVehicle, updateVehicle, deleteVehicle } from "../../services/vehicles.service";
 import { uploadVehiclePhoto, deleteVehiclePhoto } from "../../services/storage.service";
+import { confirmAction } from "../../lib/confirm";
 
 const EMPTY_FORM: Partial<Vehicle> = {
   make: "", model: "", year: new Date().getFullYear(), price: 0, mileage: 0,
@@ -121,7 +122,7 @@ export default function Vehicles() {
   async function handleBulkRemove() {
     const targets = vehicles.filter((v) => selected.includes(v.id));
     if (!targets.length) return;
-    if (!window.confirm(`Permanently remove ${targets.length} vehicle(s) from the live catalogue? This cannot be undone.`)) return;
+    if (!(await confirmAction(`Permanently remove ${targets.length} vehicle(s) from the live catalogue? This cannot be undone.`, { confirmLabel: "Remove" }))) return;
     try {
       for (const v of targets) await deleteVehicle(v.slug);
       setSelected([]);
@@ -131,7 +132,7 @@ export default function Vehicles() {
   }
 
   async function handleArchive(v: Vehicle) {
-    if (window.confirm(`Remove ${v.year} ${v.make} ${v.model} from the live catalogue?`)) {
+    if (await confirmAction(`Remove ${v.year} ${v.make} ${v.model} from the live catalogue?`, { confirmLabel: "Remove" })) {
       await deleteVehicle(v.slug);
     }
   }

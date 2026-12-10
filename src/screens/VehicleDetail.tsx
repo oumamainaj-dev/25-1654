@@ -15,6 +15,8 @@ import { useVehicles } from "../hooks/useVehicles";
 import { useShipments, useVehicleReviews, useMyProfile, useImportCharges } from "../hooks/useDashboardData";
 import { useAuth } from "../context/AuthContext";
 import { useWishlistActions } from "../context/WishlistContext";
+import { AlertButton } from "../components/AlertButtons";
+import { useCompare } from "../lib/compare";
 import { createLead, type LeadType } from "../services/leads.service";
 import { createReview } from "../services/reviews.service";
 import { shareLink } from "../lib/clipboard";
@@ -520,6 +522,16 @@ function Reviews({ slug, name }: { slug: string; name: string }) {
   );
 }
 
+function CompareButton({ slug }: { slug: string }) {
+  const c = useCompare();
+  const on = c.has(slug);
+  return (
+    <button type="button" onClick={() => c.toggle(slug)} className="inline-flex w-full items-center justify-center gap-2 rounded-sm border border-ink-soft px-4 py-2.5 text-sm text-paper hover:bg-white/10">
+      {on ? "Remove from compare" : "Add to compare"}
+    </button>
+  );
+}
+
 export default function VehicleDetail() {
   const { slug } = useParams();
   // Live data — was: const v = bySlug(slug ?? "")
@@ -778,6 +790,8 @@ export default function VehicleDetail() {
                 <Button variant="soft" className="w-full bg-transparent text-white hover:bg-white/10" onClick={() => setRequest("Test drive")}>
                   Book a test drive
                 </Button>
+                <AlertButton label={`${v.year} ${v.make} ${v.model}`} slug={v.slug} suggested={v.price} button="Alert me if the price drops" className="inline-flex w-full items-center justify-center gap-2 rounded-sm border border-ink-soft px-4 py-2.5 text-sm text-paper hover:bg-white/10" />
+                <CompareButton slug={v.slug} />
               </div>
               <div className="mt-5 space-y-2 border-t border-ink-soft pt-4 font-mono text-[10px] text-faint">
                 <p className="flex items-center gap-2">

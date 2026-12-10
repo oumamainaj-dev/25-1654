@@ -10,6 +10,7 @@ import { useWishlistActions } from "../context/WishlistContext";
 import { useFlash } from "../lib/flash";
 import { subscribeNewsletter } from "../services/content.service";
 import { waLink } from "../lib/contact";
+import { usePromo } from "../hooks/usePromo";
 import { BRAND, NAV, FOOTER_NAV, SOCIAL_LINKS, SOCIAL_FALLBACK, whatsappUrl } from "../data/site";
 import { Chip } from "./ui";
 import { ChatWidget, CompareTray, FlashSaleModal, WhatsAppMark, openChat } from "./Popups";
@@ -45,10 +46,11 @@ function ScrollToHash() {
 /* ---------- header ---------- */
 
 function FlashBar() {
+  const promo = usePromo();
   const { vehicles } = useStock();
   const f = useFlash(vehicles);
   const [closed, setClosed] = useState(false);
-  if (!f.deals.length || closed) return null;
+  if (!promo.flashBarOn || !f.deals.length || closed) return null;
   return (
     <div className="relative flex flex-wrap items-center justify-center gap-x-5 gap-y-1 bg-oxide px-10 py-2 text-[13px] text-bone">
       <span className="flex items-center gap-2 font-mono text-xs tracking-[0.14em] text-gold-soft">
@@ -337,23 +339,30 @@ function CookieNotice() {
   );
 }
 
+function ChatToggle() {
+  const promo = usePromo();
+  return promo.chatOn ? <ChatWidget /> : null;
+}
+
 function HomePopups() {
+  const promo = usePromo();
   const { pathname } = useLocation();
   const { vehicles } = useStock();
   const f = useFlash(vehicles);
   const [show, setShow] = useState(false);
   const has = f.deals.length > 0;
   useEffect(() => {
-    if (pathname !== "/" || !has) return;
+    if (pathname !== "/" || !has || !promo.popupOn) return;
     let seen = false;
     try { seen = sessionStorage.getItem("ta-flash-seen") === "1"; } catch { /* ignore */ }
     if (seen) return;
-    const t = window.setTimeout(() => setShow(true), 3500);
+    const t = window.setTimeout(() => setShow(true), Math.max(0, promo.popupDelaySec) * 1000);
     return () => window.clearTimeout(t);
-  }, [pathname, has]);
+  }, [pathname, has, promo.popupOn, promo.popupDelaySec]);
   if (!show) return null;
   return (
     <FlashSaleModal
+      headline={promo.headline}
       onClose={() => {
         setShow(false);
         try { sessionStorage.setItem("ta-flash-seen", "1"); } catch { /* ignore */ }
@@ -371,7 +380,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
         <main className="flex-1">{children}</main>
         <Footer />
         <CompareTray />
-        <ChatWidget />
+        <ChatToggle />
         <HomePopups />
         <CookieNotice />
       </div>

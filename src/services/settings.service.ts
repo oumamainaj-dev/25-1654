@@ -32,3 +32,14 @@ export function subscribeSiteSettings(cb: (s: SiteSettings) => void) {
 export async function saveSiteSettings(patch: Partial<SiteSettings>) {
   await mergeSetting("site", patch);
 }
+
+/** Site promotions: which pop-ups and bars are switched on. Cars and prices come from each vehicle's hot deal. */
+export type PromoSettings = { flashBarOn: boolean; popupOn: boolean; popupDelaySec: number; chatOn: boolean; headline: string };
+export const DEFAULT_PROMO: PromoSettings = { flashBarOn: true, popupOn: true, popupDelaySec: 3.5, chatOn: true, headline: "" };
+
+export function subscribePromo(cb: (p: PromoSettings) => void) {
+  return live("settings", async () => ({ ...DEFAULT_PROMO, ...((await loadSetting("promo")) as Partial<PromoSettings>) }), cb);
+}
+export async function savePromo(p: PromoSettings) {
+  await mergeSetting("promo", p as unknown as Record<string, unknown>);
+}

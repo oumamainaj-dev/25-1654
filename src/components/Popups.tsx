@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Check, Columns3, MessageCircle, Phone, Send, Timer, X } from "lucide-react";
 import { useStock } from "../context/StockContext";
 import { useAuth } from "../context/AuthContext";
@@ -31,7 +31,7 @@ const inputCls =
 
 /* ---------- flash sale popup ---------- */
 
-export function FlashSaleModal({ onClose }: { onClose: () => void }) {
+export function FlashSaleModal({ onClose, headline }: { onClose: () => void; headline?: string }) {
   const { vehicles } = useStock();
   const f = useFlash(vehicles);
   const { user } = useAuth();
@@ -120,6 +120,7 @@ export function FlashSaleModal({ onClose }: { onClose: () => void }) {
             Up to <em className="text-oxide">{f.maxPct}% off</em>
             {f.hasTimer ? ", for a short time." : ", while they last."}
           </h2>
+          {headline ? <p className="mt-2 font-display text-xl text-oxide italic">{headline}</p> : null}
           <p className="mt-3 text-sm leading-relaxed text-muted">
             {f.deals.length} {f.deals.length === 1 ? "car is" : "cars are"} priced below list right now. The price you see is the price you pay, with no code to enter.
           </p>
@@ -181,76 +182,10 @@ export function FlashSaleModal({ onClose }: { onClose: () => void }) {
 
 /* ---------- compare tray + side-by-side ---------- */
 
-function CompareModal({ cars, onClose }: { cars: Vehicle[]; onClose: () => void }) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
-  const rows: [string, (v: Vehicle) => string][] = [
-    ["Price", (v) => kes(effectivePrice(v))],
-    ["Year", (v) => String(v.year)],
-    ["Mileage", (v) => `${v.mileage.toLocaleString("en-KE")} km`],
-    ["Fuel", (v) => v.fuel],
-    ["Gearbox", (v) => v.gearbox],
-    ["Drive", (v) => v.drive],
-    ["Engine", (v) => v.engine || "—"],
-    ["Body", (v) => v.body || "—"],
-    ["Seats", (v) => String(v.seats)],
-    ["Colour", (v) => v.colour || "—"],
-    ["Origin", (v) => v.origin],
-    ["Status", (v) => v.status],
-  ];
-  return (
-    <div className="fixed inset-0 z-50 flex animate-fade-in items-start justify-center overflow-y-auto bg-ink/70 p-4 sm:p-6" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-label="Compare cars" onClick={(e) => e.stopPropagation()} className="my-6 w-full max-w-[960px] rounded-sm bg-bone p-5 shadow-float sm:p-8">
-        <div className="flex items-center justify-between">
-          <h2 className="font-display text-2xl font-semibold tracking-tight">Side by side</h2>
-          <button onClick={onClose} aria-label="Close" className="flex h-9 w-9 items-center justify-center rounded-xs text-muted hover:bg-kraft hover:text-ink">
-            <X size={18} strokeWidth={1.5} />
-          </button>
-        </div>
-        <div className="mt-5 overflow-x-auto">
-          <table className="w-full min-w-[560px] border-collapse text-left text-sm">
-            <thead>
-              <tr>
-                <th className="w-28" />
-                {cars.map((v) => (
-                  <th key={v.slug} className="px-3 pb-3 align-bottom">
-                    <p className="font-display text-lg leading-tight font-semibold tracking-tight">{v.make} {v.model}</p>
-                    <Link to={"/vehicles/" + v.slug} onClick={onClose} className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-teal hover:text-ink">
-                      View details <ArrowRight size={12} strokeWidth={1.5} />
-                    </Link>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map(([k, fn]) => {
-                const vals = cars.map(fn);
-                const differs = new Set(vals).size > 1;
-                return (
-                  <tr key={k} className="border-t border-line">
-                    <td className="py-2.5 pr-3 font-mono text-xs tracking-[0.1em] text-muted-2">{k.toUpperCase()}</td>
-                    {vals.map((val, i) => (
-                      <td key={i} className={"px-3 py-2.5 " + (differs ? "font-medium text-ink" : "text-muted")}>{val}</td>
-                    ))}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-        <p className="mt-4 text-xs text-muted-2">Rows in bold are where these cars differ.</p>
-      </div>
-    </div>
-  );
-}
-
 export function CompareTray() {
   const { list, toggle, clear } = useCompare();
   const { vehicles } = useStock();
-  const [open, setOpen] = useState(false);
+  const navigate = useNavigate();
   if (list.length === 0) return null;
   const cars = list.map((s) => vehicles.find((v) => v.slug === s)).filter((v): v is Vehicle => Boolean(v));
 
@@ -281,13 +216,12 @@ export function CompareTray() {
         <button onClick={clear} className="text-xs text-dim hover:text-bone">Clear</button>
         <button
           disabled={cars.length < 2}
-          onClick={() => setOpen(true)}
+          onClick={() => navigate("/compare")}
           className="rounded-xs bg-gold-bright px-4 py-2.5 text-[13px] font-semibold text-ink hover:bg-bone disabled:cursor-not-allowed disabled:opacity-50"
         >
           Compare
         </button>
       </div>
-      {open && cars.length >= 2 ? <CompareModal cars={cars} onClose={() => setOpen(false)} /> : null}
     </>
   );
 }
