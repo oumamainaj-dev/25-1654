@@ -7,6 +7,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useMyLeads, useMyProfile } from "../../hooks/useDashboardData";
 import { createLead, customerUpdateLead } from "../../services/leads.service";
 import { fmtDate } from "../../lib/time";
+import { confirmAction } from "../../lib/confirm";
 
 const OPEN = ["New", "Contacted", "Qualified", "Confirmed", "Reschedule requested"];
 
@@ -58,7 +59,7 @@ export default function Service() {
   }
 
   async function cancel() {
-    if (!next || !window.confirm("Cancel this service booking?")) return;
+    if (!next || !(await confirmAction("Cancel this service booking?", { confirmLabel: "Cancel booking" }))) return;
     try { await customerUpdateLead(next.id, { status: "Cancelled" }, "Cancelled by customer"); } catch { setError("Could not cancel. Please call the workshop."); }
   }
   async function reschedule() {

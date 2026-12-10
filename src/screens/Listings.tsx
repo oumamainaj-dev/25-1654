@@ -96,6 +96,7 @@ export default function Listings() {
     setMinPrice(Number(params.get("minPrice")) || 0);
     setMinYear(Number(params.get("minYear")) || 0);
     setDealsOnly(params.get("deals") === "1");
+    setBody(params.get("body") ?? "");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paramKey]);
   const [make, setMake] = useState(params.get("make") ?? "");
@@ -103,6 +104,7 @@ export default function Listings() {
   const [minPrice, setMinPrice] = useState(Number(params.get("minPrice")) || 0);
   const [minYear, setMinYear] = useState(Number(params.get("minYear")) || 0);
   const [dealsOnly, setDealsOnly] = useState(params.get("deals") === "1");
+  const [body, setBody] = useState(params.get("body") ?? "");
   const [sort, setSort] = useState("newest");
   const [dense, setDense] = useState(false);
   const [q, setQ] = useState(params.get("q") ?? "");
@@ -119,6 +121,7 @@ export default function Listings() {
         (!fuel.length || fuel.includes(v.fuel)) &&
         (!make || v.make === make) &&
         (!dealsOnly || isDealActive(v)) &&
+        (!body || v.body.toLowerCase().includes(body.toLowerCase())) &&
         effectivePrice(v) <= maxPrice &&
         effectivePrice(v) >= minPrice &&
         v.year >= minYear &&
@@ -132,7 +135,7 @@ export default function Listings() {
       newest: () => 0,
     };
     return [...out].sort(by[sort]);
-  }, [vehicles, klass, life, origin, fuel, make, maxPrice, minPrice, minYear, sort, q, dealsOnly]);
+  }, [vehicles, klass, life, origin, fuel, make, maxPrice, minPrice, minYear, sort, q, dealsOnly, body]);
 
   const active = [
     ...klass.map((v) => ({ v, clear: () => toggle(klass, setKlass, v) })),
@@ -140,6 +143,7 @@ export default function Listings() {
     ...origin.map((v) => ({ v, clear: () => toggle(origin, setOrigin, v) })),
     ...fuel.map((v) => ({ v, clear: () => toggle(fuel, setFuel, v) })),
     ...(dealsOnly ? [{ v: "Hot deals", clear: () => setDealsOnly(false) }] : []),
+    ...(body ? [{ v: body, clear: () => setBody("") }] : []),
     ...(make ? [{ v: make, clear: () => setMake("") }] : []),
     ...(minPrice > 0 ? [{ v: "From " + kesShort(minPrice), clear: () => setMinPrice(0) }] : []),
     ...(minYear > 0 ? [{ v: minYear + " or newer", clear: () => setMinYear(0) }] : []),
@@ -147,7 +151,7 @@ export default function Listings() {
   ];
 
   const clearAll = () => {
-    setKlass([]); setLife([]); setOrigin([]); setFuel([]); setMake(""); setMaxPrice(19000000); setMinPrice(0); setMinYear(0); setQ(""); setDealsOnly(false);
+    setKlass([]); setLife([]); setOrigin([]); setFuel([]); setMake(""); setMaxPrice(19000000); setMinPrice(0); setMinYear(0); setQ(""); setDealsOnly(false); setBody("");
   };
 
   const count = (fn: (v: typeof vehicles[0]) => boolean) => vehicles.filter(fn).length;
@@ -438,4 +442,4 @@ export default function Listings() {
       </Section>
     </SiteLayout>
   );
-} 
+}

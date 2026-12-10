@@ -33,4 +33,4 @@ export function dealDaysLeft(v: DealFields, now: Date = new Date()): number | nu
   const end = new Date(v.dealEndsAt + "T23:59:59");
   if (Number.isNaN(end.getTime())) return null;
   return Math.max(0, Math.ceil((end.getTime() - now.getTime()) / 86400000));
-} 
+}

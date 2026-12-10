@@ -1,26 +1,26 @@
-@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Familjen+Grotesk:ital,wght@0,400..700;1,400..700&family=DM+Mono:wght@300;400;500&display=swap");
 @import "tailwindcss";
 @source "./";
 
 @theme {
-  --font-display: "Bricolage Grotesque", "Instrument Sans", sans-serif;
-  --font-sans: "Instrument Sans", system-ui, sans-serif;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Familjen Grotesk", "Helvetica Neue", Arial, sans-serif;
   --font-mono: "DM Mono", ui-monospace, monospace;
 
-  --color-ink: #16150f;
-  --color-ink-soft: #37342a;
-  --color-muted: #756f5e;
-  --color-faint: #a09883;
+  --color-ink: #171512;
+  --color-ink-soft: #2b2520;
+  --color-muted: #6b6255;
+  --color-faint: #9a8f7c;
 
-  --color-paper: #fbf6ec;
-  --color-paper-deep: #f2e9d8;
-  --color-card: #ffffff;
-  --color-border: #e3d8c2;
-  --color-border-soft: #f0e7d5;
+  --color-paper: #ede4d3;
+  --color-paper-deep: #e3d9c6;
+  --color-card: #fffdf8;
+  --color-border: #dbceb8;
+  --color-border-soft: #e6dcc7;
 
-  --color-flame: #dc3a15;
-  --color-flame-deep: #ab2b0d;
-  --color-flame-soft: #fbe1d8;
+  --color-flame: #c8362b;
+  --color-flame-deep: #a72a21;
+  --color-flame-soft: #f4dcd6;
 
   --color-acacia: #1c6b4c;
   --color-acacia-soft: #dcede2;
@@ -38,6 +38,32 @@
   --color-clay: #bc5f27;
   --color-clay-soft: #f8e4d2;
 
+  /* New storefront design tokens */
+  --color-bone: #f6f1e7;
+  --color-kraft: #e3d9c6;
+  --color-ink-line: #332d26;
+  --color-muted-2: #9a8f7c;
+  --color-dim: #b8ab94;
+  --color-teal: #0f4c4a;
+  --color-teal-deep: #0b3b39;
+  --color-teal-line: #2c6360;
+  --color-teal-soft: #a9c3c1;
+  --color-oxide: #c8362b;
+  --color-oxide-deep: #a72a21;
+  --color-oxide-tint: #f4dcd6;
+  --color-sage: #7b8b6f;
+  --color-line: #dbceb8;
+  --color-line-strong: #c9bba3;
+
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --shadow-float: 0 6px 18px -8px rgb(23 21 18 / 0.35);
+  --animate-fade-in: fade-in 220ms ease-out;
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
   --radius-card: 0.875rem;
   --radius-pill: 999px;
 
@@ -47,6 +73,17 @@
 
 html {
   -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
+}
+
+[id] {
+  scroll-margin-top: 7rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 body {

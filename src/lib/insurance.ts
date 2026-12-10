@@ -21,4 +21,4 @@ export function premiumRange(value: number, cover: CoverType) {
   if (cover === "Third-party only") return { low: withLevies(COVER.thirdParty.low), high: withLevies(COVER.thirdParty.high) };
   const c = COVER.comprehensive;
   return { low: withLevies(Math.max(c.minimum, v * c.low)), high: withLevies(Math.max(c.minimum, v * c.high)) };
-} 
+}

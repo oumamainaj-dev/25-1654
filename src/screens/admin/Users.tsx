@@ -5,6 +5,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useInvites, useStaffList } from "../../hooks/useDashboardData";
 import { subscribeAllCustomers, type CustomerProfile } from "../../services/users.service";
 import { ROLE_CAPS, STAFF_ROLES, addStaff, createInvite, removeStaff, setInviteStatus, setStaffRole, type StaffRole } from "../../services/staff.service";
+import { confirmAction } from "../../lib/confirm";
 
 const CAPS = ["Manage vehicles", "Handle leads", "Manage shipments", "Edit charges", "Issue invoices", "Manage users", "Change settings"];
 
@@ -126,7 +127,7 @@ export default function Users() {
                       </select>
                     </td>
                     {CAPS.map((c) => <td key={c} className="text-center font-mono text-acacia">{ROLE_CAPS[s.role]?.includes(c) ? "✓" : "—"}</td>)}
-                    <td className="pr-5 text-right">{isOwner && s.uid !== user?.uid ? <button className="font-mono text-[10px] text-flame" onClick={() => { if (window.confirm(`Remove ${s.name}'s staff access?`)) removeStaff(s.uid); }}>Remove</button> : null}</td>
+                    <td className="pr-5 text-right">{isOwner && s.uid !== user?.uid ? <button className="font-mono text-[10px] text-flame" onClick={async () => { if (await confirmAction(`Remove ${s.name}'s staff access?`, { confirmLabel: "Remove" })) removeStaff(s.uid); }}>Remove</button> : null}</td>
                   </tr>
                 ))}
               </tbody>

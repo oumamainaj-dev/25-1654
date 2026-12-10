@@ -6,6 +6,7 @@ import { useMilestones, useTeam } from "../../hooks/useAbout";
 import { deleteMilestone, deleteTeamMember, saveMilestone, saveTeamMember } from "../../services/about.service";
 import { uploadSiteImage } from "../../services/storage.service";
 import { logAudit } from "../../services/audit.service";
+import { confirmAction } from "../../lib/confirm";
 
 const EMPTY_PERSON = { id: "", name: "", role: "", note: "", photo: "", sortOrder: 1 };
 const EMPTY_MILESTONE = { id: "", year: "", text: "" };
@@ -103,8 +104,8 @@ export default function AdminAbout() {
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => {
-                    if (!window.confirm(`Remove ${t.name} from the About page?`)) return;
+                  onClick={async () => {
+                    if (!(await confirmAction(`Remove ${t.name} from the About page?`, { confirmLabel: "Remove" }))) return;
                     run("Team member removed.", async () => { await deleteTeamMember(t.id); logAudit("Removed team member: " + t.name); });
                   }}
                 >
@@ -144,8 +145,8 @@ export default function AdminAbout() {
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => {
-                    if (!window.confirm(`Remove the ${m.year} milestone?`)) return;
+                  onClick={async () => {
+                    if (!(await confirmAction(`Remove the ${m.year} milestone?`, { confirmLabel: "Remove" }))) return;
                     run("Milestone removed.", async () => { await deleteMilestone(m.id); logAudit("Removed milestone: " + m.year); });
                   }}
                 >

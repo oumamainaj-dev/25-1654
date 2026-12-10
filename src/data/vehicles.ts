@@ -72,8 +72,8 @@ export type Vehicle = {
   blurb: string;
   chassis?: string; // chassis / VIN number of this exact car
   modelCode?: string; // manufacturer chassis/model code, e.g. GRJ150W
-  dealPrice?: number;
-dealEndsAt?: string;
+  dealPrice?: number; // hot-deal price set by staff; 0/absent = no deal
+  dealEndsAt?: string; // YYYY-MM-DD, last day of the deal; empty = no end date
 };
 
 const F = {

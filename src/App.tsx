@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { BrowserRouter, useLocation } from "react-router-dom";
 import AppRoutes from "./routes";
+import { ConfirmHost } from "./lib/confirm";
 import { AuthProvider } from "./context/AuthContext";
 import { WishlistProvider } from "./context/WishlistContext";
 
@@ -25,6 +26,7 @@ export default function App() {
       <AuthProvider>
         <WishlistProvider>
           <AppRoutes />
+          <ConfirmHost />
         </WishlistProvider>
       </AuthProvider>
     </BrowserRouter>

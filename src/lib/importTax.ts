@@ -18,4 +18,4 @@ export function importTaxes(cif: number, band: EngineBand) {
   const rdl = value * IMPORT_RATES.rdl;
   const total = duty + excise + vat + idf + rdl;
   return { cif: value, duty, excise, vat, idf, rdl, total, landed: value + total };
-} 
+}

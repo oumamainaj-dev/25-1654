@@ -36,7 +36,7 @@ export function LegalTable({
   rows: (string | ReactNode)[][];
 }) {
   return (
-    <div className="mt-4 overflow-x-auto rounded-md border border-border">
+    <div className="mt-4 overflow-x-auto rounded-sm border border-border">
       <table className="w-full min-w-[520px] text-left">
         <thead className="border-b border-border bg-paper-deep">
           <tr>
@@ -117,14 +117,14 @@ export default function LegalPage({
                 <a
                   key={c.id}
                   href={"#" + c.id}
-                  className="flex gap-2.5 rounded-md px-2.5 py-2 text-[12.5px] leading-snug text-ink-soft hover:bg-paper-deep"
+                  className="flex gap-2.5 rounded-sm px-2.5 py-2 text-[12.5px] leading-snug text-ink-soft hover:bg-paper-deep"
                 >
                   <span className="font-mono text-[10px] text-faint">{c.n}</span>
                   {c.title}
                 </a>
               ))}
             </nav>
-            <div className="mt-6 rounded-card border border-border bg-card p-4">
+            <div className="mt-6 rounded-sm border border-border bg-card p-4">
               <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">Need a signed copy?</p>
               <p className="mt-2 text-[13px] leading-relaxed text-muted">
                 Ask at the Westlands front desk and we'll print and stamp the version current on your
@@ -141,7 +141,7 @@ export default function LegalPage({
                 <article
                   key={c.id}
                   id={c.id}
-                  className="scroll-mt-32 rounded-card border border-border bg-card p-6 md:p-7"
+                  className="scroll-mt-32 rounded-sm border border-border bg-card p-6 md:p-7"
                 >
                   <div className="flex items-baseline gap-3">
                     <span className="font-mono text-[11px] text-flame">{c.n}</span>
@@ -151,7 +151,7 @@ export default function LegalPage({
                   </div>
 
                   {c.plain ? (
-                    <div className={"mt-4 flex gap-3 rounded-md px-4 py-3 " + tone.tint}>
+                    <div className={"mt-4 flex gap-3 rounded-sm px-4 py-3 " + tone.tint}>
                       <Info strokeWidth={1.75} className={"mt-0.5 h-4 w-4 shrink-0 " + tone.text} />
                       <p className={"text-[13px] leading-relaxed " + tone.text}>
                         <span className="font-mono text-[10px] uppercase tracking-[0.14em]">In plain English · </span>
@@ -166,7 +166,7 @@ export default function LegalPage({
             })}
 
             {/* Contact block */}
-            <div className="rounded-card border border-ink bg-ink p-7 text-paper">
+            <div className="rounded-sm border border-ink bg-ink p-7 text-paper">
               <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-flame">{officer.role}</p>
               <p className="mt-3 font-display text-xl font-semibold tracking-tight text-white">{officer.name}</p>
               <div className="mt-4 grid gap-2 font-mono text-[11px] text-paper-deep sm:grid-cols-2">
@@ -182,13 +182,13 @@ export default function LegalPage({
               </div>
               <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-ink-soft pt-4">
                 <Chip tint="bg-ink-soft/40" text="text-paper-deep">{BRAND.reg}</Chip>
-                <Chip tint="bg-ink-soft/40" text="text-paper-deep">KRA PIN {BRAND.pin}</Chip>
-                <Chip tint="bg-ink-soft/40" text="text-paper-deep">{BRAND.odpc}</Chip>
+                <Chip tint="bg-ink-soft/40" text="text-paper-deep">KRA PIN: {BRAND.pin}</Chip>
+                <Chip tint="bg-ink-soft/40" text="text-paper-deep">ODPC registration: {BRAND.odpc}</Chip>
               </div>
               <p className="mt-5 font-mono text-[11px] text-faint">
                 Written complaints are acknowledged within 3 working days and resolved or escalated within 21.
                 See also our{" "}
-                <Link to="/faq" className="text-flame underline">
+                <Link to="/faq" className="text-flame-soft underline">
                   FAQ
                 </Link>
                 .

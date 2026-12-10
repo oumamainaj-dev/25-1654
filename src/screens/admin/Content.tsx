@@ -9,6 +9,7 @@ import { uploadSiteImage } from "../../services/storage.service";
 import { logAudit } from "../../services/audit.service";
 import { CATEGORY_STYLE, POST_CATEGORIES, slugify } from "../../data/blog";
 import { downloadText, toCsv } from "../../lib/clipboard";
+import { confirmAction } from "../../lib/confirm";
 
 const EMPTY = { title: "", excerpt: "", category: "Ownership", body: "", read: "5 min", photo: "" };
 
@@ -111,7 +112,7 @@ export default function Content() {
                       <div className="flex gap-3 pr-4">
                         <button title="Edit" aria-label="Edit post" onClick={() => startEdit(p)}><Pencil className="h-4 w-4" /></button>
                         <button title={p.status === "Published" ? "Unpublish" : "Publish"} aria-label="Toggle published" onClick={() => setPostStatus(p.id, p.status === "Published" ? "Draft" : "Published")}>{p.status === "Published" ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button>
-                        <button title="Delete" aria-label="Delete post" className="text-flame" onClick={() => { if (window.confirm(`Delete “${p.title}”?`)) { deletePost(p.id); logAudit(`Deleted post “${p.title}”`); } }}><Trash2 className="h-4 w-4" /></button>
+                        <button title="Delete" aria-label="Delete post" className="text-flame" onClick={async () => { if (await confirmAction(`Delete “${p.title}”?`, { confirmLabel: "Delete" })) { deletePost(p.id); logAudit(`Deleted post “${p.title}”`); } }}><Trash2 className="h-4 w-4" /></button>
                       </div>
                     </td>
                   </tr>

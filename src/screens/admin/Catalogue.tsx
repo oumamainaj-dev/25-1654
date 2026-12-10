@@ -9,6 +9,7 @@ import { uploadSiteImage } from "../../services/storage.service";
 import { logAudit } from "../../services/audit.service";
 import { downloadText, toCsv } from "../../lib/clipboard";
 import { parseCsv } from "../../lib/csv";
+import { confirmAction } from "../../lib/confirm";
 
 const BRANDS = Object.keys(CATALOGUE);
 
@@ -56,7 +57,7 @@ export default function Catalogue() {
   }
 
   async function remove(model: string) {
-    if (!window.confirm(`Remove the photo for ${brand} ${model}?`)) return;
+    if (!(await confirmAction(`Remove the photo for ${brand} ${model}?`, { confirmLabel: "Remove" }))) return;
     try { await removeModelPhoto(photoKey(brand, model)); logAudit(`Removed catalogue photo: ${brand} ${model}`); }
     catch { setMsg("Could not remove the photo."); }
   }

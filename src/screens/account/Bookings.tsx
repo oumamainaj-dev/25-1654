@@ -8,6 +8,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useMyLeads } from "../../hooks/useDashboardData";
 import { customerUpdateLead, type Lead } from "../../services/leads.service";
 import { fmtDate } from "../../lib/time";
+import { confirmAction } from "../../lib/confirm";
 
 const TABS: { label: string; types: Lead["type"][] | null }[] = [
   { label: "All", types: null },
@@ -127,7 +128,7 @@ export default function Bookings() {
                   ) : (
                     <div className="mt-5 flex flex-wrap gap-2">
                       {sel.type !== "Parts order" ? <Button variant="outline" size="sm" onClick={() => setResched(true)}>Reschedule</Button> : null}
-                      <Button variant="outline" size="sm" disabled={busy} onClick={() => { if (window.confirm("Cancel this request?")) run(() => customerUpdateLead(sel.id, { status: "Cancelled" }, "Cancelled by customer")); }}><X className="h-3.5 w-3.5" />Cancel request</Button>
+                      <Button variant="outline" size="sm" disabled={busy} onClick={async () => { if (await confirmAction("Cancel this request?", { confirmLabel: "Cancel request" })) run(() => customerUpdateLead(sel.id, { status: "Cancelled" }, "Cancelled by customer")); }}><X className="h-3.5 w-3.5" />Cancel request</Button>
                     </div>
                   )
                 ) : null}
