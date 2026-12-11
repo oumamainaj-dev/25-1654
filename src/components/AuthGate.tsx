@@ -2,26 +2,26 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Check, Eye, EyeOff } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
-import { img, PHOTO } from "../data/vehicles";
+import { img } from "../data/vehicles";
 
 type View = "signin" | "signup" | "forgot";
 
 const SLIDES = [
   {
-    photo: img(PHOTO.suvDesert, 1400, 1600),
-    alt: "A jeep driving on a desert road near a cliff",
+    photo: img("photo-1590496793907-4d66e2994b4d", 1400, 1600),
+    alt: "A container ship being loaded by cranes at a busy port at dusk",
     title: "Follow your import, step by step.",
     copy: "Every imported car gets a shipment ID. See the vessel and the stage it has reached.",
   },
   {
-    photo: img(PHOTO.suvSunset, 1400, 1600),
-    alt: "A white SUV on a grass field at sunset",
+    photo: img("photo-1692406069831-0bb7ea297645", 1400, 1600),
+    alt: "A showroom filled with cars",
     title: "Your garage, on any device.",
     copy: "Save cars you like and come back to them whenever you are ready.",
   },
   {
-    photo: img(PHOTO.jeepRocky, 1400, 1600),
-    alt: "A white and black jeep on a rocky coast",
+    photo: img("photo-1761917904658-2a9ecb84a169", 1400, 1600),
+    alt: "A car carrier truck transporting vehicles on a road",
     title: "Requests and records in one place.",
     copy: "Reservations, test drives, trade-ins and finance requests, all under one login.",
   },
