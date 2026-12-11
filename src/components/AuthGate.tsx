@@ -14,8 +14,8 @@ const SLIDES = [
     copy: "Every imported car gets a shipment ID. See the vessel and the stage it has reached.",
   },
   {
-    photo: img("photo-1692406069831-0bb7ea297645", 1400, 1600),
-    alt: "A showroom filled with cars",
+    photo: img("photo-1770319942638-a5989632f2ad", 1400, 1600),
+    alt: "Rows of cars parked in a large lot",
     title: "Your garage, on any device.",
     copy: "Save cars you like and come back to them whenever you are ready.",
   },
