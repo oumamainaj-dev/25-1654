@@ -10,7 +10,7 @@ import { kes, img, type Vehicle } from "../../data/vehicles";
 
 /** Real stock photographs (Unsplash). Swap any of these for your own photos by pasting a full image URL. */
 const HERO_PORT = img("photo-1766792852426-350350437f9e", 1800, 1000);
-const HERO_CITY = img("photo-1522605033133-c806e4c59806", 1800, 1000);
+const HERO_CITY = img("photo-1770319942638-a5989632f2ad", 1800, 1000);
 const HERO_ROAD = img("photo-1489493887464-892be6d1daae", 1800, 1000);
 
 const SLIDE_MS = 7000;
@@ -124,7 +124,7 @@ export default function Hero() {
       {
         key: "deal",
         image: HERO_CITY,
-        imageAlt: "Nairobi buildings at golden hour",
+        imageAlt: "Rows of cars parked in a large lot",
         kicker: deals.length ? "HOT DEALS" : "ON THE FLOOR NOW",
         a: deals.length ? "Marked down," : "Fresh arrivals,",
         b: deals.length ? "not marked up." : "ready to view.",
