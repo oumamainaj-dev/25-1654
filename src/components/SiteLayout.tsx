@@ -80,7 +80,7 @@ function UtilityStrip() {
         <span className="flex items-center gap-1.5 whitespace-nowrap text-bone">
           <MapPin size={12} strokeWidth={1.5} /> WESTLANDS · MOMBASA · KIAMBU ROAD · KISUMU
         </span>
-        <span className="hidden whitespace-nowrap text-gold-bright xl:inline">IMPORTS CLEARED AT MOMBASA</span>
+        <span className="hidden whitespace-nowrap text-gold-bright xl:inline">LOCAL STOCK · IMPORTS · TRADE-INS</span>
       </div>
       <div className="flex items-center gap-5">
         <a href={"tel:" + BRAND.phone.replace(/[^\d+]/g, "")} className="flex items-center gap-1.5 whitespace-nowrap hover:text-bone">

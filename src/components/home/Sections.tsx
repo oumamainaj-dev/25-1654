@@ -114,7 +114,7 @@ export function QuickSearch() {
           <span className="mb-1 block text-xs tracking-[0.12em] text-muted-2">SOURCE</span>
           <select className={sel} value={origin} onChange={(e) => setOrigin(e.target.value)}>
             <option value="">Anywhere</option>
-            {["Japan", "Dubai", "South Africa", "Locally used", "Brand new"].map((o) => <option key={o}>{o}</option>)}
+            {["Locally used", "Brand new", "Japan", "Dubai", "South Africa"].map((o) => <option key={o}>{o}</option>)}
           </select>
         </label>
         <button className="col-span-2 mt-auto flex items-center justify-center gap-2 rounded-xs bg-teal px-7 py-3 text-sm font-medium text-bone hover:bg-teal-deep md:col-span-3 xl:col-span-1">

@@ -23,6 +23,7 @@ type Slide = {
   b: string;
   copy: string;
   cta: { label: string; to: string };
+  cta2: { label: string; to: string };
   car?: Vehicle;
 };
 
@@ -78,29 +79,31 @@ export default function Hero() {
     const newest = [...vehicles].filter((v) => v.status !== "Reserved").slice(0, 4);
     const carA = deals[0] ?? newest[0];
     const carB = newest.find((v) => v.slug !== carA?.slug);
-    const stock = vehicles.length ? `${vehicles.length} ${vehicles.length === 1 ? "car" : "cars"} in stock now.` : "Japan, Dubai and South Africa.";
+    const stock = vehicles.length ? `${vehicles.length} ${vehicles.length === 1 ? "car" : "cars"} in stock now.` : "Trade-ins welcome.";
     return [
       {
         key: "price",
         image: HERO_PORT,
         imageAlt: "A shipping port with cranes and container ships",
-        kicker: "IMPORT COSTS, ITEMISED",
-        a: "See every shilling",
-        b: "before you sign.",
-        copy: `Duty, VAT and levies are laid out line by line before you commit. ${stock}`,
+        kicker: "LOCAL STOCK AND IMPORTS",
+        a: "Every shilling, shown.",
+        b: "Local or imported.",
+        copy: `Cars already in Kenya, ready to view, and imports with every cost laid out before you commit. ${stock}`,
         cta: { label: "Browse stock", to: "/vehicles" },
+        cta2: { label: "Book a test drive", to: "/#test-drive" },
       },
       {
         key: "deal",
         image: HERO_CITY,
         imageAlt: "Rows of cars parked in a large lot",
         kicker: deals.length ? "HOT DEALS" : "ON THE FLOOR NOW",
-        a: deals.length ? "Marked down," : "Fresh arrivals,",
-        b: deals.length ? "not marked up." : "ready to view.",
+        a: deals.length ? "Price cuts" : "Fresh arrivals,",
+        b: deals.length ? "you can check." : "ready to view.",
         copy: deals.length
           ? `${deals.length} ${deals.length === 1 ? "car is" : "cars are"} priced below list, up to ${dealPercent(deals[0])}% off. Each deal ends on its date.`
           : "Browse the newest listings and book a test drive at the showroom nearest you.",
         cta: deals.length ? { label: "See hot deals", to: "/vehicles?deals=1" } : { label: "Browse stock", to: "/vehicles" },
+        cta2: { label: "Book a test drive", to: "/#test-drive" },
         car: carA,
       },
       {
@@ -108,10 +111,11 @@ export default function Hero() {
         image: HERO_ROAD,
         imageAlt: "A vehicle on a dusty road in Kenya at sunset",
         kicker: "FROM PORT TO YOUR DOOR",
-        a: "Follow your import",
-        b: "across the ocean.",
+        a: "Watch it sail.",
+        b: "Then drive it.",
         copy: "Every imported car gets a shipment ID, so you can see the vessel and the stage it has reached.",
         cta: { label: "Track a shipment", to: "/shipping" },
+        cta2: { label: "Order an import", to: "/shipping" },
         car: carB,
       },
     ];
@@ -163,8 +167,8 @@ export default function Hero() {
             <Link to={s.cta.to} className="flex items-center gap-2 rounded-xs bg-oxide px-6 py-3.5 text-sm font-medium text-bone hover:bg-oxide-deep">
               {s.cta.label} <ArrowRight size={15} strokeWidth={1.5} />
             </Link>
-            <Link to="/shipping" className="rounded-xs border border-bone/50 px-6 py-3.5 text-sm font-medium text-bone hover:bg-bone/10">
-              Order an import
+            <Link to={s.cta2.to} className="rounded-xs border border-bone/50 px-6 py-3.5 text-sm font-medium text-bone hover:bg-bone/10">
+              {s.cta2.label}
             </Link>
           </div>
           <div className="mt-8 flex items-center gap-3">

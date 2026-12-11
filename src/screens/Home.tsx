@@ -12,11 +12,11 @@ export default function Home() {
       <Wrap>
         <QuickSearch />
       </Wrap>
-      <RoutesStrip />
       <FlashDeals />
       <BrowseBy />
       <Inventory />
       <Segments />
+      <RoutesStrip />
       <ImportSection />
       <Offers />
       <HowItWorks />
