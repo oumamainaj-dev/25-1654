@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { useStock } from "../../context/StockContext";
 import { isDealActive, effectivePrice, dealPercent, dealSaving } from "../../lib/deals";
-import { importTaxes } from "../../lib/importTax";
 import { monthly } from "../../lib/payment";
 import { LENDERS } from "../../data/site";
 import { kes, img, type Vehicle } from "../../data/vehicles";
@@ -14,7 +13,6 @@ const HERO_CITY = img("photo-1770319942638-a5989632f2ad", 1800, 1000);
 const HERO_ROAD = img("photo-1489493887464-892be6d1daae", 1800, 1000);
 
 const SLIDE_MS = 7000;
-const EXAMPLE_CIF = 2_000_000;
 
 type Slide = {
   key: string;
@@ -33,35 +31,6 @@ function Row({ k, v, strong, accent }: { k: string; v: string; strong?: boolean;
     <div className={"flex items-baseline justify-between gap-4 py-2 " + (strong ? "border-t-2 border-ink pt-3" : "border-t border-dashed border-line-strong")}>
       <span className={strong ? "text-sm font-semibold" : "text-[13px] text-muted"}>{k}</span>
       <span className={"font-mono " + (strong ? "text-[17px] font-medium" : "text-[13px]") + (accent ? " text-teal" : "")}>{v}</span>
-    </div>
-  );
-}
-
-function ExampleDocket() {
-  const t = importTaxes(EXAMPLE_CIF, "upto1500");
-  return (
-    <div className="bg-bone p-6 shadow-float sm:p-7">
-      <div className="flex items-start justify-between gap-3 border-b border-line pb-4">
-        <div>
-          <p className="text-xs tracking-[0.16em] text-oxide">PRICE DOCKET · WORKED EXAMPLE</p>
-          <p className="mt-1.5 font-display text-xl font-semibold tracking-tight">Imported car, up to 1,500 cc</p>
-        </div>
-        <span className="-rotate-6 border-2 border-teal px-2 py-1 text-xs leading-tight tracking-[0.12em] text-teal">KRA<br />FORMULA</span>
-      </div>
-      <div className="mt-2">
-        <Row k="Customs value (CIF)" v={kes(t.cif)} />
-        <Row k="Import duty · 25%" v={kes(Math.round(t.duty))} />
-        <Row k="Excise duty · 20%" v={kes(Math.round(t.excise))} />
-        <Row k="VAT · 16%" v={kes(Math.round(t.vat))} />
-        <Row k="IDF · 3.5% and RDL · 2%" v={kes(Math.round(t.idf + t.rdl))} />
-        <Row k="Total landed cost" v={kes(Math.round(t.landed))} strong />
-      </div>
-      <p className="mt-3 text-xs leading-relaxed text-muted">
-        An illustration with a customs value of {kes(EXAMPLE_CIF)}. KRA sets the real value from its CRSP list, so use the calculator for your own car.
-      </p>
-      <Link to="/shipping#duty-calculator" className="mt-4 flex items-center justify-center gap-2 rounded-xs bg-oxide py-3 text-sm font-medium text-bone hover:bg-oxide-deep">
-        Work out your own <ArrowRight size={15} strokeWidth={1.5} />
-      </Link>
     </div>
   );
 }
@@ -115,7 +84,7 @@ export default function Hero() {
         key: "price",
         image: HERO_PORT,
         imageAlt: "A shipping port with cranes and container ships",
-        kicker: "THE PRICE DOCKET",
+        kicker: "IMPORT COSTS, ITEMISED",
         a: "See every shilling",
         b: "before you sign.",
         copy: `Duty, VAT and levies are laid out line by line before you commit. ${stock}`,
@@ -181,7 +150,7 @@ export default function Hero() {
       <div className="absolute inset-0 bg-linear-to-r from-ink/90 via-ink/65 to-ink/20" aria-hidden="true" />
       <div className="absolute inset-0 bg-linear-to-t from-ink/70 via-transparent to-transparent" aria-hidden="true" />
 
-      <div className="relative mx-auto grid max-w-[1320px] items-center gap-10 px-5 py-12 md:px-10 md:py-16 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
+      <div className={"relative mx-auto grid max-w-[1320px] items-center gap-10 px-5 py-12 md:px-10 md:py-20 lg:gap-14 " + (s.car ? "lg:grid-cols-[1.15fr_0.85fr]" : "")}>
         <div aria-live="polite">
           <p className="text-xs tracking-[0.2em] text-gold-bright">{s.kicker}</p>
           <h1 className="mt-4 font-display text-[2.6rem] leading-[1.02] font-semibold tracking-tight text-bone md:text-[4rem]">
@@ -219,9 +188,11 @@ export default function Hero() {
           </div>
         </div>
 
-        <div className="w-full max-w-[440px] justify-self-start lg:justify-self-end">
-          {s.car ? <CarDocket v={s.car} /> : <ExampleDocket />}
-        </div>
+        {s.car ? (
+          <div className="w-full max-w-[440px] justify-self-start lg:justify-self-end">
+            <CarDocket v={s.car} />
+          </div>
+        ) : null}
       </div>
     </section>
   );
