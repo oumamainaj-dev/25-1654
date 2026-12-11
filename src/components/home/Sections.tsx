@@ -1,3 +1,4 @@
+import { CATALOGUE } from "../../data/catalogue";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, ChevronLeft, ChevronRight, Search, Timer } from "lucide-react";
@@ -50,12 +51,18 @@ export function QuickSearch() {
   const [budget, setBudget] = useState(0);
   const [origin, setOrigin] = useState("");
 
-  const makes = useMemo(() => Array.from(new Set(vehicles.map((v) => v.make))).sort(), [vehicles]);
-  const models = useMemo(
-    () => Array.from(new Set(vehicles.filter((v) => !make || v.make === make).map((v) => v.model))).sort(),
-    [vehicles, make],
-  );
-  const years = useMemo(() => Array.from(new Set(vehicles.map((v) => v.year))).sort((a, b) => b - a), [vehicles]);
+  const makes = useMemo(() => Array.from(new Set([...Object.keys(CATALOGUE), ...vehicles.map((v) => v.make)])).sort(), [vehicles]);
+  const models = useMemo(() => {
+    const fromCatalogue = make ? (CATALOGUE[make] ?? []).map((m) => m.name) : [];
+    const fromStock = vehicles.filter((v) => !make || v.make === make).map((v) => v.model);
+    return Array.from(new Set([...fromCatalogue, ...fromStock])).sort();
+  }, [vehicles, make]);
+  const years = useMemo(() => {
+    const top = new Date().getFullYear() + 1;
+    const fromStock = vehicles.map((v) => v.year);
+    const low = Math.min(2005, ...fromStock);
+    return Array.from({ length: top - low + 1 }, (_, i) => top - i);
+  }, [vehicles]);
   const matches = useMemo(
     () =>
       vehicles.filter(
